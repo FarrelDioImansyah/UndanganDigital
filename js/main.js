@@ -1,0 +1,859 @@
+// ============================================================
+// CONFIG - Ubah data pernikahan di objek ini dengan mudah
+// ============================================================
+const CONFIG = {
+  groomName: "Rizal",
+  brideName: "Risma",
+  groomFull: "M Rizal Rizki Hansyah",
+  brideFull: "Rismadani Riana Prindasari",
+  groomParents: "Bapak Ahmad Fazri & Ibu Anis Wijayanti",
+  brideParents: "Bapak Supriyadi & Ibu Indah Dwi Susilowati",
+  weddingDate: "2027-01-16T08:00:00+07:00",
+  akadTime: "08.00 WIB – Selesai",
+  resepsiTime: "16.00 WIB – Selesai",
+  venue: "Kediaman Mempelai Wanita",
+  venueAddress: "Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kec. Kalibaru, Kab. Banyuwangi",
+  localDirections:
+    "Lokasi acara bertempat di Rumah Mempelai Wanita: Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kec. Kalibaru, Kab. Banyuwangi.",
+  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Jln.+Joyosukarto+Dusun+Krajan+RT+03+RW+01+Kalibaru+Banyuwangi",
+  wazeUrl: "https://waze.com/ul?q=Jln.%20Joyosukarto%20Dusun%20Krajan%20Kalibaru%20Banyuwangi",
+  bankAccounts: [
+    { bank: "BCA", number: "1234567890", formatted: "1234 5678 90", holder: "Rismadani Riana Prindasari" },
+    { bank: "BRI", number: "0987654321", formatted: "0987 6543 21", holder: "M Rizal Rizki Hansyah" }
+  ],
+  googleCalendarTitle: "Pernikahan Risma & Rizal"
+};
+
+// ============================================================
+// SAMPLE WISHES DATA (Ditampilkan awal di Buku Ucapan)
+// ============================================================
+const sampleWishes = [
+  {
+    name: "Ahmad Fadilah & Keluarga",
+    attendance: "Hadir",
+    guests: 2,
+    message: "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fi khair. Semoga Risma & Rizal menjadi keluarga yang sakinah, mawaddah, warahmah.",
+    songRequest: "Maher Zain - Baraka Allahu Lakuma",
+    date: "Baru saja"
+  },
+  {
+    name: "Siti Rahayu",
+    attendance: "Hadir",
+    guests: 1,
+    message: "Selamat menempuh hidup baru Risma & Rizal! Semoga pernikahan kalian selalu dipenuhi kebahagiaan dan keberkahan.",
+    songRequest: "Payung Teduh - Akad",
+    date: "1 jam yang lalu"
+  },
+  {
+    name: "Dimas Anggara",
+    attendance: "Masih Ragu",
+    guests: 1,
+    message: "Selamat berbahagia! Semoga dilancarkan segala persiapan hingga hari H. Insya Allah diusahakan hadir.",
+    songRequest: "",
+    date: "Kemarin"
+  },
+  {
+    name: "Dewi Lestari",
+    attendance: "Hadir",
+    guests: 2,
+    message: "Masya Allah tabarakallah, serasi sekali! Semoga langgeng sampai kakek nenek dan lekas diberi momongan yang shalih/shalihah.",
+    songRequest: "Tulus - Teman Hidup",
+    date: "2 hari yang lalu"
+  }
+];
+
+let countdownInterval = null;
+
+// ============================================================
+// 1. FR-01: NAMA TAMU DARI QUERY PARAMETER (?to=Nama+Tamu)
+// ============================================================
+function getGuestName() {
+  const params = new URLSearchParams(window.location.search);
+  const rawName = params.get("to") || params.get("name") || params.get("guest");
+  if (rawName && rawName.trim() !== "") {
+    try {
+      return decodeURIComponent(rawName.replace(/\+/g, " ")).trim();
+    } catch (e) {
+      return rawName.trim();
+    }
+  }
+  return "Tamu Undangan";
+}
+
+// ============================================================
+// 2. FR-01: GATE ACCESS (BUKA UNDANGAN & UNLOCK SCROLL)
+// ============================================================
+function openInvitation() {
+  const cover = document.getElementById("cover");
+  const mainContent = document.getElementById("main-content");
+  const openBtn = document.getElementById("open-btn");
+
+  if (openBtn) {
+    openBtn.disabled = true;
+  }
+
+  if (cover) {
+    cover.classList.add("closing");
+  }
+
+  // Buka kunci scroll & tampilkan konten utama
+  document.body.classList.remove("scroll-locked");
+
+  if (mainContent) {
+    mainContent.classList.add("visible");
+  }
+
+  setTimeout(function () {
+    if (cover) {
+      cover.style.display = "none";
+    }
+    if (typeof AOS !== "undefined") {
+      AOS.refresh();
+    }
+    initFloralParallax();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, 700);
+}
+
+// ============================================================
+// 3. FR-03: TIMER HITUNG MUNDUR (COUNTDOWN)
+// ============================================================
+function initCountdown() {
+  const targetTime = new Date(CONFIG.weddingDate).getTime();
+
+  function updateTimer() {
+    const now = new Date().getTime();
+    const diff = targetTime - now;
+
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+
+    if (diff <= 0) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (daysEl) daysEl.textContent = "00";
+      if (hoursEl) hoursEl.textContent = "00";
+      if (minutesEl) minutesEl.textContent = "00";
+      if (secondsEl) secondsEl.textContent = "00";
+      return;
+    }
+
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+    if (daysEl) daysEl.textContent = String(d).padStart(2, "0");
+    if (hoursEl) hoursEl.textContent = String(h).padStart(2, "0");
+    if (minutesEl) minutesEl.textContent = String(m).padStart(2, "0");
+    if (secondsEl) secondsEl.textContent = String(s).padStart(2, "0");
+  }
+
+  updateTimer();
+  countdownInterval = setInterval(updateTimer, 1000);
+}
+
+// ============================================================
+// 4. FR-03: INTEGRASI GOOGLE CALENDAR
+// ============================================================
+function buildGoogleCalendarUrl() {
+  const startDate = new Date(CONFIG.weddingDate);
+  const endDate = new Date(startDate.getTime() + 5 * 60 * 60 * 1000);
+
+  function formatCalDate(d) {
+    return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  }
+
+  const title = encodeURIComponent(CONFIG.googleCalendarTitle);
+  const start = formatCalDate(startDate);
+  const end = formatCalDate(endDate);
+  const location = encodeURIComponent(CONFIG.venue + ", " + CONFIG.venueAddress);
+  const details = encodeURIComponent(
+    "Undangan Pernikahan " + CONFIG.groomName + " & " + CONFIG.brideName + "\n\n" +
+    "Akad Nikah: " + CONFIG.akadTime + "\n" +
+    "Resepsi: " + CONFIG.resepsiTime + "\n" +
+    "Lokasi: " + CONFIG.venue + " (" + CONFIG.venueAddress + ")"
+  );
+
+  return (
+    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + title +
+    "&dates=" + start + "/" + end +
+    "&location=" + location +
+    "&details=" + details
+  );
+}
+
+// ============================================================
+// 5. LIGHTBOX MODAL (ZOOM FOTO PREWEDDING)
+// ============================================================
+let lightboxImages = [];
+let lightboxIndex = 0;
+let isLightboxFading = false;
+
+function collectLightboxImages() {
+  const elements = document.querySelectorAll("[onclick*='openLightbox']");
+  const urls = [];
+  elements.forEach(function (el) {
+    const attr = el.getAttribute("onclick") || "";
+    const match = attr.match(/openLightbox\(['"]([^'"]+)['"]\)/);
+    if (match && match[1] && !urls.includes(match[1])) {
+      urls.push(match[1]);
+    }
+  });
+  lightboxImages = urls;
+}
+
+function updateLightboxCounter() {
+  const counter = document.getElementById("lightbox-counter");
+  if (counter && lightboxImages.length > 0) {
+    counter.textContent = (lightboxIndex + 1) + " / " + lightboxImages.length;
+  }
+}
+
+function openLightbox(src) {
+  const modal = document.getElementById("lightbox-modal");
+  const img = document.getElementById("lightbox-img");
+  if (!modal || !img) return;
+
+  if (lightboxImages.length === 0) {
+    collectLightboxImages();
+  }
+
+  const foundIndex = lightboxImages.indexOf(src);
+  if (foundIndex !== -1) {
+    lightboxIndex = foundIndex;
+  } else {
+    lightboxImages.push(src);
+    lightboxIndex = lightboxImages.length - 1;
+  }
+
+  img.classList.remove("fading");
+  img.src = src;
+  updateLightboxCounter();
+  modal.classList.add("active");
+}
+
+function closeLightbox(e) {
+  if (e && e.target && (e.target.id === "lightbox-img" || e.target.closest(".lightbox-nav") || e.target.closest("#lightbox-counter"))) {
+    return;
+  }
+  const modal = document.getElementById("lightbox-modal");
+  if (modal) {
+    modal.classList.remove("active");
+  }
+}
+
+function navigateLightbox(newIndex) {
+  if (isLightboxFading || lightboxImages.length === 0) return;
+
+  const total = lightboxImages.length;
+  lightboxIndex = (newIndex % total + total) % total;
+
+  const img = document.getElementById("lightbox-img");
+  if (!img) return;
+
+  isLightboxFading = true;
+  img.classList.add("fading");
+
+  setTimeout(function () {
+    img.src = lightboxImages[lightboxIndex];
+    updateLightboxCounter();
+    img.classList.remove("fading");
+    setTimeout(function () {
+      isLightboxFading = false;
+    }, 250);
+  }, 200);
+}
+
+function prevLightbox(e) {
+  if (e) e.stopPropagation();
+  navigateLightbox(lightboxIndex - 1);
+}
+
+function nextLightbox(e) {
+  if (e) e.stopPropagation();
+  navigateLightbox(lightboxIndex + 1);
+}
+
+document.addEventListener("keydown", function (e) {
+  const modal = document.getElementById("lightbox-modal");
+  if (!modal || !modal.classList.contains("active")) return;
+
+  if (e.key === "Escape") {
+    closeLightbox();
+  } else if (e.key === "ArrowLeft") {
+    prevLightbox();
+  } else if (e.key === "ArrowRight") {
+    nextLightbox();
+  }
+});
+
+function initLightboxSwipe() {
+  const modal = document.getElementById("lightbox-modal");
+  if (!modal) return;
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  modal.addEventListener("touchstart", function (e) {
+    if (e.touches && e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  modal.addEventListener("touchend", function (e) {
+    if (!modal.classList.contains("active")) return;
+    if (e.changedTouches && e.changedTouches.length === 1) {
+      const deltaX = e.changedTouches[0].clientX - touchStartX;
+      const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+      // Hanya trigger bila swipe lebih dominan horizontal daripada vertikal
+      if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+        if (deltaX < 0) {
+          nextLightbox();
+        } else {
+          prevLightbox();
+        }
+      }
+    }
+  }, { passive: true });
+}
+
+// ============================================================
+// 6. FR-06: AMPLOP DIGITAL ACCORDION & COPY TO CLIPBOARD
+// ============================================================
+function toggleAccordion(btn) {
+  if (!btn) return;
+  const content = btn.nextElementSibling;
+  if (!content) return;
+
+  const isOpen = content.classList.contains("open");
+
+  document.querySelectorAll(".accordion-content").forEach(function (el) {
+    el.classList.remove("open");
+  });
+  document.querySelectorAll(".accordion-btn").forEach(function (el) {
+    el.classList.remove("open");
+  });
+
+  if (!isOpen) {
+    content.classList.add("open");
+    btn.classList.add("open");
+  }
+}
+
+function handleCopyRekening(accountNumber, btnEl) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(accountNumber)
+      .then(function () {
+        onCopySuccess(btnEl);
+      })
+      .catch(function () {
+        fallbackCopy(accountNumber, btnEl);
+      });
+  } else {
+    fallbackCopy(accountNumber, btnEl);
+  }
+}
+
+function fallbackCopy(text, btnEl) {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand("copy");
+    onCopySuccess(btnEl);
+  } catch (err) {
+    showToast("Gagal menyalin nomor rekening.");
+  }
+  document.body.removeChild(textarea);
+}
+
+function onCopySuccess(btnEl) {
+  showToast("Nomor rekening berhasil disalin! ✓");
+  if (!btnEl) return;
+
+  const originalHTML = btnEl.innerHTML;
+  btnEl.classList.add("copied");
+  btnEl.innerHTML = '<i class="fa-solid fa-check"></i><span>Tersalin!</span>';
+
+  setTimeout(function () {
+    btnEl.classList.remove("copied");
+    btnEl.innerHTML = originalHTML;
+  }, 2200);
+}
+
+// ============================================================
+// 7. TOAST NOTIFICATION
+// ============================================================
+function showToast(message, duration) {
+  const timeout = duration || 3000;
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+
+  if (toast._timer) {
+    clearTimeout(toast._timer);
+  }
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  toast._timer = setTimeout(function () {
+    toast.classList.remove("show");
+  }, timeout);
+}
+
+// ============================================================
+// 8. FR-05 & FR-07: RSVP FORM, SONG REQUEST & REAL-TIME FEED
+// ============================================================
+function getStoredWishes() {
+  try {
+    const raw = localStorage.getItem("undangan_rsvp_wishes");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveWishToStorage(wishObj) {
+  const current = getStoredWishes();
+  current.unshift(wishObj);
+  try {
+    localStorage.setItem("undangan_rsvp_wishes", JSON.stringify(current));
+  } catch (e) {
+    console.warn("Storage full or unavailable:", e);
+  }
+}
+
+function loadWishes() {
+  const feed = document.getElementById("wishes-feed");
+  if (!feed) return;
+
+  feed.innerHTML = "";
+  const stored = getStoredWishes();
+  const allWishes = stored.concat(sampleWishes);
+
+  updateWishesCounter(allWishes.length);
+
+  allWishes.forEach(function (wish) {
+    renderWishCard(wish, false);
+  });
+}
+
+function updateWishesCounter(count) {
+  const badge = document.getElementById("wishes-count");
+  if (badge) {
+    badge.textContent = count + " Ucapan";
+  }
+}
+
+function renderWishCard(wish, isNew) {
+  const feed = document.getElementById("wishes-feed");
+  if (!feed) return;
+
+  const name = wish.name || "Tamu Undangan";
+  const initial = name.trim().charAt(0).toUpperCase() || "T";
+  const attendance = wish.attendance || "Hadir";
+  const guests = wish.guests || 1;
+  const message = wish.message || "";
+  const songRequest = wish.songRequest || "";
+  const dateText = wish.date || "Baru saja";
+
+  let statusBadge = "";
+  if (attendance === "Hadir") {
+    statusBadge =
+      '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sage/15 text-sage">' +
+      '<i class="fa-solid fa-circle-check text-[10px]"></i> Hadir (' + escapeHtml(String(guests)) + ' Orang)</span>';
+  } else if (attendance === "Tidak Hadir") {
+    statusBadge =
+      '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">' +
+      '<i class="fa-solid fa-circle-xmark text-[10px]"></i> Berhalangan</span>';
+  } else {
+    statusBadge =
+      '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gold/20 text-dark">' +
+      '<i class="fa-solid fa-circle-question text-[10px] text-gold"></i> Masih Ragu</span>';
+  }
+
+  const songHtml = songRequest
+    ? '<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary text-[11px] text-sage font-medium">' +
+      '<i class="fa-solid fa-music text-gold"></i><span>Request Lagu: ' + escapeHtml(songRequest) + "</span></div>"
+    : "";
+
+  const card = document.createElement("div");
+  card.className = "wish-card" + (isNew ? " wish-card-new" : "");
+  card.innerHTML =
+    '<div class="flex items-start gap-3">' +
+      '<div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0 bg-gradient-to-br from-sage to-[#556055] shadow-sm">' +
+        escapeHtml(initial) +
+      "</div>" +
+      '<div class="flex-1 min-w-0">' +
+        '<div class="flex flex-wrap items-center justify-between gap-1 mb-1">' +
+          '<h4 class="font-bold text-sm text-dark truncate">' + escapeHtml(name) + "</h4>" +
+          '<span class="text-[11px] text-sage/70">' + escapeHtml(dateText) + "</span>" +
+        "</div>" +
+        '<div class="mb-2">' + statusBadge + "</div>" +
+        '<p class="text-xs sm:text-sm text-dark/85 leading-relaxed break-words">' + escapeHtml(message) + "</p>" +
+        songHtml +
+      "</div>" +
+    "</div>";
+
+  if (isNew && feed.firstChild) {
+    feed.insertBefore(card, feed.firstChild);
+  } else {
+    feed.appendChild(card);
+  }
+}
+
+function initRSVPForm() {
+  const form = document.getElementById("rsvp-form");
+  if (!form) return;
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const nameInput = document.getElementById("rsvp-name");
+    const attendanceInput = form.querySelector('input[name="kehadiran"]:checked');
+    const guestsInput = document.getElementById("rsvp-guests");
+    const messageInput = document.getElementById("rsvp-message");
+    const songInput = document.getElementById("rsvp-song");
+    const submitBtn = document.getElementById("rsvp-submit");
+    const loadingEl = document.getElementById("rsvp-loading");
+
+    const name = nameInput ? nameInput.value.trim() : "";
+    const attendance = attendanceInput ? attendanceInput.value : "Hadir";
+    const guests = guestsInput ? parseInt(guestsInput.value, 10) || 1 : 1;
+    const message = messageInput ? messageInput.value.trim() : "";
+    const songRequest = songInput ? songInput.value.trim() : "";
+
+    if (!name || !message) {
+      showToast("Mohon lengkapi nama dan ucapan doa Anda.");
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = "0.7";
+    }
+    if (loadingEl) {
+      loadingEl.classList.remove("hidden");
+      loadingEl.style.display = "flex";
+    }
+
+    setTimeout(function () {
+      const newWish = {
+        name: name,
+        attendance: attendance,
+        guests: guests,
+        message: message,
+        songRequest: songRequest,
+        date: "Baru saja"
+      };
+
+      saveWishToStorage(newWish);
+      renderWishCard(newWish, true);
+
+      const totalCount = getStoredWishes().length + sampleWishes.length;
+      updateWishesCounter(totalCount);
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "1";
+      }
+      if (loadingEl) {
+        loadingEl.classList.add("hidden");
+        loadingEl.style.display = "none";
+      }
+
+      form.reset();
+      showToast("Terima kasih! Konfirmasi & doa Anda telah tersimpan.");
+    }, 600);
+  });
+}
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+// ============================================================
+// 9. APPLY CONFIG DATA TO DOM
+// ============================================================
+function applyConfigToDOM() {
+  document.querySelectorAll("[data-groom-name]").forEach(function (el) {
+    el.textContent = CONFIG.groomName;
+  });
+  document.querySelectorAll("[data-bride-name]").forEach(function (el) {
+    el.textContent = CONFIG.brideName;
+  });
+  document.querySelectorAll("[data-groom-full]").forEach(function (el) {
+    el.textContent = CONFIG.groomFull;
+  });
+  document.querySelectorAll("[data-bride-full]").forEach(function (el) {
+    el.textContent = CONFIG.brideFull;
+  });
+  document.querySelectorAll("[data-groom-parents]").forEach(function (el) {
+    el.textContent = CONFIG.groomParents;
+  });
+  document.querySelectorAll("[data-bride-parents]").forEach(function (el) {
+    el.textContent = CONFIG.brideParents;
+  });
+  document.querySelectorAll("[data-venue]").forEach(function (el) {
+    el.textContent = CONFIG.venue;
+  });
+  document.querySelectorAll("[data-venue-address]").forEach(function (el) {
+    el.textContent = CONFIG.venueAddress;
+  });
+  document.querySelectorAll("[data-local-directions]").forEach(function (el) {
+    el.textContent = CONFIG.localDirections;
+  });
+  document.querySelectorAll("[data-akad-time]").forEach(function (el) {
+    el.textContent = CONFIG.akadTime;
+  });
+  document.querySelectorAll("[data-resepsi-time]").forEach(function (el) {
+    el.textContent = CONFIG.resepsiTime;
+  });
+
+  // Format tanggal bahasa Indonesia
+  const weddingDateEls = document.querySelectorAll("[data-wedding-date]");
+  if (weddingDateEls.length > 0) {
+    try {
+      const d = new Date(CONFIG.weddingDate);
+      const formatted = d.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      weddingDateEls.forEach(function (el) {
+        el.textContent = formatted;
+      });
+    } catch (e) {}
+  }
+
+  // Link Peta & Google Calendar
+  const gcalBtn = document.getElementById("gcal-btn");
+  if (gcalBtn) {
+    gcalBtn.href = buildGoogleCalendarUrl();
+  }
+  const mapsBtn = document.getElementById("maps-btn");
+  if (mapsBtn) {
+    mapsBtn.href = CONFIG.googleMapsUrl;
+  }
+  const wazeBtn = document.getElementById("waze-btn");
+  if (wazeBtn) {
+    wazeBtn.href = CONFIG.wazeUrl;
+  }
+}
+
+// ============================================================
+// 10. PARALLAX EFFECTS (COVER DEPTH & SCROLL PARALLAX ENGINE)
+// ============================================================
+let parallaxInitialized = false;
+
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function initCoverParallax() {
+  if (prefersReducedMotion()) return;
+  const cover = document.getElementById("cover");
+  if (!cover) return;
+
+  function applyPointerOffset(normX, normY) {
+    // Background bergerak berlawanan arah, frame foto bergerak searah (efek kedalaman 3D)
+    cover.style.setProperty("--cover-bg-x", (-normX * 14).toFixed(2) + "px");
+    cover.style.setProperty("--cover-bg-y", (-normY * 14).toFixed(2) + "px");
+    cover.style.setProperty("--cover-fg-x", (normX * 8).toFixed(2) + "px");
+    cover.style.setProperty("--cover-fg-y", (normY * 8).toFixed(2) + "px");
+  }
+
+  cover.addEventListener("mousemove", function (e) {
+    const normX = (e.clientX / window.innerWidth - 0.5) * 2;
+    const normY = (e.clientY / window.innerHeight - 0.5) * 2;
+    applyPointerOffset(normX, normY);
+  }, { passive: true });
+
+  cover.addEventListener("mouseleave", function () {
+    applyPointerOffset(0, 0);
+  }, { passive: true });
+}
+
+function initFloralParallax() {
+  if (parallaxInitialized) return;
+  parallaxInitialized = true;
+
+  const f1 = document.getElementById("floral-float-1");
+  const f2 = document.getElementById("floral-float-2");
+  const f3 = document.getElementById("floral-float-3");
+
+  [f1, f2, f3].forEach(function (el) {
+    if (el) el.classList.add("visible");
+  });
+
+  if (prefersReducedMotion()) return;
+
+  const bannerWrappers = Array.from(document.querySelectorAll(".parallax-banner")).map(function (el) {
+    return { wrap: el, img: el.querySelector(".parallax-banner-img") };
+  }).filter(function (item) { return item.img; });
+
+  const galleryItems = Array.from(document.querySelectorAll(".gallery-card")).map(function (el) {
+    return { wrap: el, img: el.querySelector("img") };
+  }).filter(function (item) { return item.img; });
+
+  const timelineItems = Array.from(document.querySelectorAll(".timeline-photo-frame")).map(function (el) {
+    return { wrap: el, img: el.querySelector(".timeline-photo") };
+  }).filter(function (item) { return item.img; });
+
+  const coupleItems = Array.from(document.querySelectorAll(".couple-photo-frame")).map(function (el) {
+    return { wrap: el, img: el.querySelector("img") };
+  }).filter(function (item) { return item.img; });
+
+  const floralCorners = Array.from(document.querySelectorAll(".floral-corner"));
+
+  function updateParallax() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const scrolled = window.pageYOffset || document.documentElement.scrollTop;
+
+    // 1. Floating Floral Ornaments (Ornamen 1 & 2 — parallax lembut & sway terbatas)
+    if (f1) {
+      const y1 = Math.sin(scrolled * 0.0022) * 32;
+      const r1 = Math.sin(scrolled * 0.0018) * 3;
+      f1.style.transform = "translate3d(0, " + y1.toFixed(1) + "px, 0) rotate(" + r1.toFixed(1) + "deg)";
+    }
+    if (f2) {
+      const y2 = -Math.sin(scrolled * 0.002 + 1.2) * 36;
+      const r2 = -Math.sin(scrolled * 0.0016 + 0.8) * 3;
+      f2.style.transform = "translate3d(0, " + y2.toFixed(1) + "px, 0) rotate(" + r2.toFixed(1) + "deg)";
+    }
+    if (f3) {
+      const y3 = Math.cos(scrolled * 0.0024) * 24;
+      const r3 = Math.cos(scrolled * 0.002) * 4;
+      f3.style.transform = "translate3d(0, " + y3.toFixed(1) + "px, 0) rotate(" + r3.toFixed(1) + "deg)";
+    }
+
+    // Helper: progress -1 (di bawah viewport) sampai +1 (di atas viewport)
+    function getViewportProgress(rect) {
+      const center = rect.top + rect.height * 0.5;
+      return Math.max(-1, Math.min(1, (vh * 0.5 - center) / (vh * 0.5 + rect.height * 0.5)));
+    }
+
+    // 2. Parallax Photo Interlude Banner (efek window parallax kuat)
+    bannerWrappers.forEach(function (item) {
+      const rect = item.wrap.getBoundingClientRect();
+      if (rect.bottom < -120 || rect.top > vh + 120) return;
+      const progress = getViewportProgress(rect);
+      item.img.style.setProperty("--parallax-y", (progress * 55).toFixed(2) + "px");
+    });
+
+    // 3. Gallery Photo Inner Parallax
+    galleryItems.forEach(function (item) {
+      const rect = item.wrap.getBoundingClientRect();
+      if (rect.bottom < -80 || rect.top > vh + 80) return;
+      const progress = getViewportProgress(rect);
+      item.img.style.setProperty("--parallax-y", (progress * 18).toFixed(2) + "px");
+    });
+
+    // 4. Timeline Photo Inner Parallax
+    timelineItems.forEach(function (item) {
+      const rect = item.wrap.getBoundingClientRect();
+      if (rect.bottom < -80 || rect.top > vh + 80) return;
+      const progress = getViewportProgress(rect);
+      item.img.style.setProperty("--parallax-y", (progress * 16).toFixed(2) + "px");
+    });
+
+    // 5. Couple Profile Photo Subtle Vertical Shift
+    coupleItems.forEach(function (item) {
+      const rect = item.wrap.getBoundingClientRect();
+      if (rect.bottom < -80 || rect.top > vh + 80) return;
+      const progress = getViewportProgress(rect);
+      const posY = 18 + progress * 8;
+      item.img.style.objectPosition = "center " + posY.toFixed(1) + "%";
+    });
+
+    // 6. Corner Floral Ornaments Counter-Scroll Drift
+    floralCorners.forEach(function (corner) {
+      const parent = corner.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      if (rect.bottom < -100 || rect.top > vh + 100) return;
+      const progress = getViewportProgress(rect);
+      const dir = (corner.classList.contains("floral-corner-bl") || corner.classList.contains("floral-corner-br")) ? -1 : 1;
+      corner.style.setProperty("--corner-y", (progress * 18 * dir).toFixed(2) + "px");
+    });
+  }
+
+  let ticking = false;
+  function onScrollOrResize() {
+    if (!ticking) {
+      window.requestAnimationFrame(function () {
+        updateParallax();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }
+
+  window.addEventListener("scroll", onScrollOrResize, { passive: true });
+  window.addEventListener("resize", onScrollOrResize, { passive: true });
+  updateParallax();
+}
+
+// ============================================================
+// 11. INITIALIZATION ON DOM READY
+// ============================================================
+document.addEventListener("DOMContentLoaded", function () {
+  applyConfigToDOM();
+
+  // Set nama tamu dari URL ?to=Nama+Tamu
+  const guestName = getGuestName();
+  const guestNameEl = document.getElementById("guest-name");
+  if (guestNameEl) {
+    guestNameEl.textContent = guestName;
+    // Pre-fill nama di form RSVP jika bukan default
+    const rsvpNameInput = document.getElementById("rsvp-name");
+    if (rsvpNameInput && guestName !== "Tamu Undangan") {
+      rsvpNameInput.value = guestName;
+    }
+  }
+
+  // Tombol Buka Undangan
+  const openBtn = document.getElementById("open-btn");
+  if (openBtn) {
+    openBtn.addEventListener("click", openInvitation);
+  }
+
+  // Inisialisasi Countdown, RSVP, dan Ucapan
+  initCountdown();
+  loadWishes();
+  initRSVPForm();
+
+  // Inisialisasi Lightbox pool & swipe gesture
+  collectLightboxImages();
+  initLightboxSwipe();
+
+  // Inisialisasi Cover Depth Parallax
+  initCoverParallax();
+
+  // Inisialisasi AOS (Animate On Scroll)
+  if (typeof AOS !== "undefined") {
+    AOS.init({
+      duration: 750,
+      easing: "ease-out-cubic",
+      once: true,
+      offset: 50
+    });
+  }
+});

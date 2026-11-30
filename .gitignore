@@ -1,0 +1,8 @@
+# Raw prewedding archives & unedited source folders (too large for GitHub)
+*.zip
+Prewed Risma 24 Okt 2026-20261130T072651Z-1-001/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini

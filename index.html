@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Undangan Pernikahan Digital - Kami mengundang Bapak/Ibu/Saudara/i untuk merayakan momen bahagia bersama kami." />
+  <meta property="og:title" content="Undangan Pernikahan | Risma &amp; Rizal" />
+  <meta property="og:description" content="Dengan penuh syukur dan kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di hari pernikahan kami." />
+  <meta property="og:image" content="Assets/photos/Risma-(70)%20Edited.jpg" />
+  <meta property="og:type" content="website" />
+  <title>Undangan Pernikahan | Risma &amp; Rizal</title>
+
+  <!-- Google Fonts (PRD Section 8: Cormorant Garamond & Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F5EFE6',
+            sage: '#6E7A6E',
+            gold: '#D4AF37',
+            dark: '#2C3E50',
+          },
+          fontFamily: {
+            cormorant: ['"Cormorant Garamond"', 'serif'],
+            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- AOS (Animate On Scroll) -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-primary text-dark scroll-locked">
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===== LIGHTBOX MODAL (Untuk Zoom Galeri & Foto) ===== -->
+  <div id="lightbox-modal" onclick="closeLightbox(event)" role="dialog" aria-modal="true" aria-label="Pratinjau Foto">
+    <button type="button" onclick="closeLightbox(event)" class="touch-target fixed top-5 right-5 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/30 transition z-20" aria-label="Tutup foto">
+      <i class="fa-solid fa-xmark text-lg"></i>
+    </button>
+    
+    <!-- Tombol Prev -->
+    <button type="button" onclick="prevLightbox(event)" class="lightbox-nav lightbox-prev" aria-label="Foto sebelumnya">
+      <i class="fa-solid fa-chevron-left text-lg"></i>
+    </button>
+
+    <!-- Gambar dengan fade transition -->
+    <img id="lightbox-img" class="lightbox-fade" src="" alt="Foto Prewedding" />
+
+    <!-- Tombol Next -->
+    <button type="button" onclick="nextLightbox(event)" class="lightbox-nav lightbox-next" aria-label="Foto selanjutnya">
+      <i class="fa-solid fa-chevron-right text-lg"></i>
+    </button>
+
+    <!-- Counter Indicator -->
+    <div id="lightbox-counter" class="lightbox-counter">1 / 10</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FR-01: HERO COVER & GATE ACCESS                           -->
+  <!-- ========================================================= -->
+  <section id="cover" class="px-6 py-8">
+    <!-- Blurred Backdrop from Assets/photos -->
+    <img src="Assets/photos/Risma-(70) Edited.jpg" alt="" class="cover-backdrop" aria-hidden="true" />
+    <div class="cover-gradient"></div>
+
+    <!-- Cover Floral Borders (Border 5 & Border 6) -->
+    <div class="floral-corner floral-corner-tl floral-corner-cover" aria-hidden="true">
+      <img src="Assets/Border 5.png" alt="" />
+    </div>
+    <div class="floral-corner floral-corner-br floral-corner-cover" aria-hidden="true">
+      <img src="Assets/Border 6.png" alt="" />
+    </div>
+
+    <!-- Floating Botanical Petals (Mix Sage, Gold & Rose Soft) -->
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+
+    <!-- Cover Main Card -->
+    <div class="relative z-10 flex flex-col items-center text-center max-w-sm w-full mx-auto gap-3">
+      <p class="section-label">The Wedding Of</p>
+
+      <!-- Arch Photo Frame -->
+      <div class="cover-arch-frame my-1">
+        <img src="Assets/photos/Risma-(70) Edited.jpg" alt="Foto Pasangan Pengantin" />
+      </div>
+
+      <!-- Couple Names -->
+      <div class="flex items-center justify-center gap-3 mt-1">
+        <h1 class="font-cormorant text-4xl sm:text-5xl font-bold italic text-dark" data-bride-name>Risma</h1>
+        <span class="font-cormorant text-3xl font-bold text-gold">&amp;</span>
+        <h1 class="font-cormorant text-4xl sm:text-5xl font-bold italic text-dark" data-groom-name>Rizal</h1>
+      </div>
+
+      <!-- Wedding Date -->
+      <p class="text-xs sm:text-sm font-medium text-sage tracking-wider" data-wedding-date>
+        Sabtu, 16 Januari 2027
+      </p>
+
+      <!-- Personalized Guest Name Card (?to=Nama+Tamu) -->
+      <div class="w-full mt-1 px-5 py-3.5 rounded-2xl bg-white/75 backdrop-blur-sm border border-gold/30 shadow-sm">
+        <p class="text-xs text-sage font-medium">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+        <p id="guest-name" class="text-base sm:text-lg font-bold text-dark mt-0.5 break-words">Tamu Undangan</p>
+        <p class="text-[11px] text-sage/80 mt-0.5">Di Tempat</p>
+      </div>
+
+      <!-- Open Invitation Gate Button -->
+      <button type="button" id="open-btn" class="touch-target mt-2 inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full font-semibold text-sm">
+        <i class="fa-regular fa-envelope-open"></i>
+        <span>Buka Undangan</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MAIN INVITATION CONTENT (Unlocked after clicking button)  -->
+  <!-- ========================================================= -->
+  <main id="main-content">
+
+    <!-- Floating Background Floral Parallax Elements (Ornamen 1 & 2) -->
+    <div id="floral-float-1" class="floating-floral-item floating-floral-1" aria-hidden="true">
+      <img src="Assets/Ornamen 2.png" alt="" loading="lazy" />
+    </div>
+
+    <div id="floral-float-2" class="floating-floral-item floating-floral-2" aria-hidden="true">
+      <img src="Assets/Ornamen 2.png" alt="" loading="lazy" />
+    </div>
+
+    <div id="floral-float-3" class="floating-floral-item floating-floral-3" aria-hidden="true">
+      <img src="Assets/Ornamen 1.png" alt="" loading="lazy" />
+    </div>
+
+    <!-- ===== 1. OPENING & AYAT SUCI ===== -->
+    <section class="relative overflow-hidden py-14 px-6 text-center bg-gradient-to-b from-[#F5EFE6] to-[#ECE3D5]">
+      <!-- Corner Floral Decor Top-Left (Border 3) -->
+      <div class="floral-corner floral-corner-tl" aria-hidden="true">
+        <img src="Assets/Border 3.png" alt="" loading="lazy" />
+      </div>
+
+      <!-- Corner Floral Decor Bottom-Right (Border 6) -->
+      <div class="floral-corner floral-corner-br" aria-hidden="true">
+        <img src="Assets/Border 6.png" alt="" loading="lazy" />
+      </div>
+
+      <div class="max-w-md mx-auto relative z-10" data-aos="fade-up">
+        <div class="bismillah-arabic mb-2">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+        <div class="gold-line max-w-[120px] mx-auto my-3"></div>
+
+        <p class="text-sm font-semibold text-sage mb-4">
+          Assalamu'alaikum Warahmatullahi Wabarakatuh
+        </p>
+
+        <p class="text-sm text-dark/85 leading-relaxed mb-6">
+          Maha Suci Allah yang telah menciptakan makhluk-Nya berpasang-pasangan. Ya Allah, perkenankanlah kami merangkaikan kasih sayang yang Kau ciptakan di antara putra-putri kami.
+        </p>
+
+        <blockquote class="px-5 py-4 rounded-2xl bg-white/80 border-l-4 border-gold text-left shadow-sm">
+          <p class="font-cormorant italic text-base sm:text-lg text-dark leading-relaxed">
+            "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang."
+          </p>
+          <footer class="text-xs font-bold text-gold mt-2">— QS. Ar-Rum: 21</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- Floral Section Divider 1 (Ornamen 1) -->
+    <div class="section-divider-floral" aria-hidden="true" data-aos="zoom-in">
+      <img src="Assets/Ornamen 1.png" alt="" class="floral-divider-img" loading="lazy" />
+    </div>
+
+    <!-- ===== 2. PROFIL MEMPELAI (Solo Photos from Assets/photos) ===== -->
+    <section id="couple" class="relative overflow-hidden py-16 px-6 bg-primary">
+      <!-- Corner Floral Decor Top-Right (Border 4) -->
+      <div class="floral-corner floral-corner-tr" aria-hidden="true">
+        <img src="Assets/Border 4.png" alt="" loading="lazy" />
+      </div>
+
+      <!-- Corner Floral Decor Bottom-Left (Border 1) -->
+      <div class="floral-corner floral-corner-bl" aria-hidden="true">
+        <img src="Assets/Border 1.png" alt="" loading="lazy" />
+      </div>
+
+      <div class="max-w-md mx-auto relative z-10">
+        <div class="text-center mb-10" data-aos="fade-up">
+          <p class="section-label mb-1">Mempelai</p>
+          <h2 class="text-3xl font-bold section-heading">Pasangan Berbahagia</h2>
+        </div>
+
+        <div class="flex flex-col gap-10">
+          <!-- Mempelai Wanita (Risma (358).JPG) -->
+          <div class="flex flex-col items-center text-center" data-aos="fade-up">
+            <div class="couple-photo-frame mb-4 cursor-pointer" onclick="openLightbox('Assets/photos/Risma (358).JPG')">
+              <img src="Assets/photos/Risma (358).JPG" alt="Mempelai Wanita - Rismadani Riana Prindasari" loading="lazy" />
+            </div>
+            <p class="section-label mb-1">Mempelai Wanita</p>
+            <h3 class="font-cormorant text-3xl font-bold text-dark" data-bride-full>Rismadani Riana Prindasari</h3>
+            <div class="gold-line max-w-[60px] my-2.5"></div>
+            <p class="text-xs text-sage">Putri pertama dari</p>
+            <p class="text-sm font-semibold text-dark mt-0.5" data-bride-parents>Bapak Supriyadi &amp; Ibu Indah Dwi Susilowati</p>
+          </div>
+
+          <!-- Ornamen Pemisah & -->
+          <div class="flex items-center justify-center gap-4" data-aos="zoom-in">
+            <div class="gold-line max-w-[70px]"></div>
+            <span class="font-cormorant text-4xl font-bold italic text-gold">&amp;</span>
+            <div class="gold-line max-w-[70px]"></div>
+          </div>
+
+          <!-- Mempelai Pria (Risma (378).JPG) -->
+          <div class="flex flex-col items-center text-center" data-aos="fade-up">
+            <div class="couple-photo-frame mb-4 cursor-pointer" onclick="openLightbox('Assets/photos/Risma (378).JPG')">
+              <img src="Assets/photos/Risma (378).JPG" alt="Mempelai Pria - M Rizal Rizki Hansyah" loading="lazy" />
+            </div>
+            <p class="section-label mb-1">Mempelai Pria</p>
+            <h3 class="font-cormorant text-3xl font-bold text-dark" data-groom-full>M Rizal Rizki Hansyah</h3>
+            <div class="gold-line max-w-[60px] my-2.5"></div>
+            <p class="text-xs text-sage">Putra pertama dari</p>
+            <p class="text-sm font-semibold text-dark mt-0.5" data-groom-parents>Bapak Ahmad Fazri &amp; Ibu Anis Wijayanti</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PARALLAX PHOTO INTERLUDE BANNER ===== -->
+    <section class="parallax-banner relative overflow-hidden" aria-label="Kutipan Pernikahan">
+      <img src="Assets/photos/Risma-(269) Edited.jpg" alt="Momen Prewedding Risma dan Rizal" class="parallax-banner-img" loading="lazy" />
+      <div class="parallax-banner-overlay"></div>
+      <div class="relative z-10 max-w-md mx-auto px-6 text-center text-white" data-aos="fade-up">
+        <p class="text-[11px] uppercase tracking-[0.28em] text-gold font-semibold mb-2">Save The Date</p>
+        <p class="font-cormorant text-2xl sm:text-3xl italic font-semibold leading-snug drop-shadow">
+          &ldquo;Dua jiwa yang dipertemukan atas izin-Nya, melangkah bersama menuju sakinah, mawaddah, warahmah.&rdquo;
+        </p>
+        <div class="gold-line max-w-[90px] mx-auto my-3 opacity-80"></div>
+        <p class="text-xs tracking-widest uppercase text-white/85" data-wedding-date>Sabtu, 16 Januari 2027</p>
+      </div>
+    </section>
+
+    <!-- Floral Section Divider 2 (Ornamen 1) -->
+    <div class="section-divider-floral" aria-hidden="true" data-aos="zoom-in">
+      <img src="Assets/Ornamen 1.png" alt="" class="floral-divider-img" loading="lazy" />
+    </div>
+
+    <!-- ===== 3. FR-03: DETAIL INFORMASI, COUNTDOWN, KALENDER & PETA ===== -->
+    <section id="events" class="relative overflow-hidden py-16 px-6 bg-gradient-to-b from-[#ECE3D5] to-[#F5EFE6]">
+      <!-- Corner Floral Decor Top-Left (Border 5) -->
+      <div class="floral-corner floral-corner-tl" aria-hidden="true">
+        <img src="Assets/Border 5.png" alt="" loading="lazy" />
+      </div>
+      <!-- Corner Floral Decor Bottom-Left (Border 2) -->
+      <div class="floral-corner floral-corner-bl" aria-hidden="true">
+        <img src="Assets/Border 2.png" alt="" loading="lazy" />
+      </div>
+
+      <div class="max-w-md mx-auto relative z-10">
+        <div class="text-center mb-8" data-aos="fade-up">
+          <p class="section-label mb-1">Rangkaian Acara</p>
+          <h2 class="text-3xl font-bold section-heading">Hari Istimewa Kami</h2>
+        </div>
+
+        <!-- Timer Hitung Mundur (Grid 2x2 di Mobile, 4 Kolom di Layar Lebar) -->
+        <div class="mb-8 text-center" data-aos="fade-up">
+          <p class="text-xs font-semibold text-sage uppercase tracking-widest mb-3">Menuju Hari Bahagia</p>
+          <div id="countdown-wrapper" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="countdown-box py-3.5 px-3 flex flex-col items-center">
+              <span id="days" class="font-cormorant text-3xl font-bold text-gold">00</span>
+              <span class="text-xs font-medium text-white/90 mt-0.5">Hari</span>
+            </div>
+            <div class="countdown-box py-3.5 px-3 flex flex-col items-center">
+              <span id="hours" class="font-cormorant text-3xl font-bold text-gold">00</span>
+              <span class="text-xs font-medium text-white/90 mt-0.5">Jam</span>
+            </div>
+            <div class="countdown-box py-3.5 px-3 flex flex-col items-center">
+              <span id="minutes" class="font-cormorant text-3xl font-bold text-gold">00</span>
+              <span class="text-xs font-medium text-white/90 mt-0.5">Menit</span>
+            </div>
+            <div class="countdown-box py-3.5 px-3 flex flex-col items-center">
+              <span id="seconds" class="font-cormorant text-3xl font-bold text-gold">00</span>
+              <span class="text-xs font-medium text-white/90 mt-0.5">Detik</span>
+            </div>
+          </div>
+
+          <!-- Tombol Integrasi Google Calendar -->
+          <div class="mt-5">
+            <a id="gcal-btn" href="#" target="_blank" rel="noopener noreferrer" class="action-btn btn-gold w-full sm:w-auto">
+              <i class="fa-regular fa-calendar-check"></i>
+              <span>Simpan ke Google Calendar</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kartu Acara: Akad Nikah & Resepsi -->
+        <div class="grid grid-cols-1 gap-5 mb-8">
+          <!-- Akad Nikah -->
+          <div class="event-card p-6" data-aos="fade-up">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 rounded-full bg-sage/15 flex items-center justify-center text-sage">
+                <i class="fa-solid fa-handshake-simple text-lg"></i>
+              </div>
+              <div>
+                <p class="section-label text-[10px]">Prosesi Suci</p>
+                <h3 class="font-cormorant text-2xl font-bold text-dark">Akad Nikah</h3>
+              </div>
+            </div>
+            <div class="gold-line my-3"></div>
+            <ul class="space-y-2.5 text-sm text-dark">
+              <li class="flex items-start gap-3">
+                <i class="fa-regular fa-calendar text-gold mt-1 w-4 text-center"></i>
+                <span data-wedding-date>Sabtu, 16 Januari 2027</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-regular fa-clock text-gold mt-1 w-4 text-center"></i>
+                <span data-akad-time>08.00 WIB – Selesai</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-location-dot text-gold mt-1 w-4 text-center"></i>
+                <div>
+                  <p class="font-semibold" data-venue>Kediaman Mempelai Wanita</p>
+                  <p class="text-xs text-sage mt-0.5" data-venue-address>Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kec. Kalibaru, Kab. Banyuwangi</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Resepsi Pernikahan -->
+          <div class="event-card p-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 rounded-full bg-gold/15 flex items-center justify-center text-gold">
+                <i class="fa-solid fa-champagne-glasses text-lg"></i>
+              </div>
+              <div>
+                <p class="section-label text-[10px]">Syukuran &amp; Ramah Tamah</p>
+                <h3 class="font-cormorant text-2xl font-bold text-dark">Resepsi</h3>
+              </div>
+            </div>
+            <div class="gold-line my-3"></div>
+            <ul class="space-y-2.5 text-sm text-dark">
+              <li class="flex items-start gap-3">
+                <i class="fa-regular fa-calendar text-gold mt-1 w-4 text-center"></i>
+                <span data-wedding-date>Sabtu, 16 Januari 2027</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-regular fa-clock text-gold mt-1 w-4 text-center"></i>
+                <span data-resepsi-time>16.00 WIB – Selesai</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-location-dot text-gold mt-1 w-4 text-center"></i>
+                <div>
+                  <p class="font-semibold" data-venue>Kediaman Mempelai Wanita</p>
+                  <p class="text-xs text-sage mt-0.5" data-venue-address>Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kec. Kalibaru, Kab. Banyuwangi</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tombol Navigasi Google Maps & Waze -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5" data-aos="fade-up">
+          <a id="maps-btn" href="https://www.google.com/maps/search/?api=1&query=Jln.+Joyosukarto+Dusun+Krajan+RT+03+RW+01+Kalibaru+Banyuwangi" target="_blank" rel="noopener noreferrer" class="action-btn btn-sage">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Buka Google Maps</span>
+          </a>
+          <a id="waze-btn" href="https://waze.com/ul?q=Jln.%20Joyosukarto%20Dusun%20Krajan%20Kalibaru%20Banyuwangi" target="_blank" rel="noopener noreferrer" class="action-btn btn-outline">
+            <i class="fa-brands fa-waze text-lg text-sage"></i>
+            <span>Buka Waze</span>
+          </a>
+        </div>
+
+        <!-- Seksi Petunjuk Arah Lokal (PRD FR-03) -->
+        <div class="rounded-2xl p-5 bg-white/85 border border-sage/30 shadow-sm text-sm" data-aos="fade-up">
+          <div class="flex items-center gap-2 font-bold text-dark mb-2">
+            <i class="fa-solid fa-signs-post text-sage"></i>
+            <span>Alamat Rumah Mempelai Wanita</span>
+          </div>
+          <p class="text-dark/80 text-xs sm:text-sm leading-relaxed" data-local-directions>
+            Lokasi acara bertempat di Rumah Mempelai Wanita: Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kec. Kalibaru, Kab. Banyuwangi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floral Section Divider 3 (Ornamen 1) -->
+    <div class="section-divider-floral" aria-hidden="true" data-aos="zoom-in">
+      <img src="Assets/Ornamen 1.png" alt="" class="floral-divider-img" loading="lazy" />
+    </div>
+
+    <!-- ===== 4. FR-04: TIMELINE / KISAH CINTA INTERAKTIF ===== -->
+    <section id="timeline" class="relative overflow-hidden py-16 px-6 bg-primary">
+      <!-- Corner Floral Decor Top-Right (Border 4) -->
+      <div class="floral-corner floral-corner-tr" aria-hidden="true">
+        <img src="Assets/Border 4.png" alt="" loading="lazy" />
+      </div>
+      <!-- Corner Floral Decor Bottom-Left (Border 7) -->
+      <div class="floral-corner floral-corner-bl" aria-hidden="true">
+        <img src="Assets/Border 7.png" alt="" loading="lazy" />
+      </div>
+
+      <div class="max-w-md mx-auto relative z-10">
+        <div class="text-center mb-12" data-aos="fade-up">
+          <p class="section-label mb-1">Perjalanan Cinta</p>
+          <h2 class="text-3xl font-bold section-heading">Kisah Cinta Kami</h2>
+        </div>
+
+        <div class="relative">
+          <!-- Garis Vertikal -->
+          <div class="timeline-line"></div>
+
+          <!-- 1. Pertama Bertemu (Risma (174).JPG) -->
+          <div class="relative pl-12 pb-8" data-aos="fade-up">
+            <div class="timeline-dot bg-sage text-white">
+              <i class="fa-solid fa-seedling text-xs"></i>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/20">
+              <div class="timeline-photo-frame" onclick="openLightbox('Assets/photos/Risma (174).JPG')">
+                <img src="Assets/photos/Risma (174).JPG" alt="Pertama Bertemu" class="timeline-photo" loading="lazy" />
+              </div>
+              <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-primary text-sage border border-sage/30 mb-1.5">Awal Pertemuan</span>
+              <h3 class="font-cormorant text-xl font-bold text-dark mb-1">Pertama Kali Bertemu</h3>
+              <p class="text-xs sm:text-sm text-dark/75 leading-relaxed">
+                Pertemuan pertama yang tak terduga mempertemukan langkah kami. Dari sapaan sederhana, tumbuh rasa nyaman dan keakraban yang hangat.
+              </p>
+            </div>
+          </div>
+
+          <!-- 2. Mengenal Lebih Dekat (Risma (200).JPG) -->
+          <div class="relative pl-12 pb-8" data-aos="fade-up">
+            <div class="timeline-dot bg-gold text-white">
+              <i class="fa-solid fa-mug-hot text-xs"></i>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/20">
+              <div class="timeline-photo-frame" onclick="openLightbox('Assets/photos/Risma (200).JPG')">
+                <img src="Assets/photos/Risma (200).JPG" alt="Mengenal Lebih Dekat" class="timeline-photo" loading="lazy" />
+              </div>
+              <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-primary text-gold border border-gold/40 mb-1.5">Pendekatan</span>
+              <h3 class="font-cormorant text-xl font-bold text-dark mb-1">Mengenal Lebih Dekat</h3>
+              <p class="text-xs sm:text-sm text-dark/75 leading-relaxed">
+                Berbagi cerita, mimpi, dan doa. Setiap obrolan menguatkan keyakinan kami bahwa kami memiliki tujuan hidup yang searah.
+              </p>
+            </div>
+          </div>
+
+          <!-- 3. Menjalin Komitmen (Risma (216).JPG) -->
+          <div class="relative pl-12 pb-8" data-aos="fade-up">
+            <div class="timeline-dot bg-sage text-white">
+              <i class="fa-solid fa-heart text-xs"></i>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/20">
+              <div class="timeline-photo-frame" onclick="openLightbox('Assets/photos/Risma (216).JPG')">
+                <img src="Assets/photos/Risma (216).JPG" alt="Menjalin Komitmen" class="timeline-photo" loading="lazy" />
+              </div>
+              <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-primary text-sage border border-sage/30 mb-1.5">Komitmen</span>
+              <h3 class="font-cormorant text-xl font-bold text-dark mb-1">Tumbuh Bersama</h3>
+              <p class="text-xs sm:text-sm text-dark/75 leading-relaxed">
+                Melewati suka dan duka bersama, saling mendukung dan melengkapi satu sama lain hingga tiba saatnya melangkah ke jenjang yang lebih serius.
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Khitbah / Lamaran (Risma (347).JPG) -->
+          <div class="relative pl-12 pb-8" data-aos="fade-up">
+            <div class="timeline-dot bg-gold text-white">
+              <i class="fa-solid fa-ring text-xs"></i>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/20">
+              <div class="timeline-photo-frame" onclick="openLightbox('Assets/photos/Risma (347).JPG')">
+                <img src="Assets/photos/Risma (347).JPG" alt="Momen Lamaran" class="timeline-photo" loading="lazy" />
+              </div>
+              <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-primary text-gold border border-gold/40 mb-1.5">Khitbah</span>
+              <h3 class="font-cormorant text-xl font-bold text-dark mb-1">Ikatan Lamaran</h3>
+              <p class="text-xs sm:text-sm text-dark/75 leading-relaxed">
+                Dengan restu kedua keluarga besar, cincin melingkar di jari manis sebagai tanda janji suci untuk menyempurnakan separuh agama.
+              </p>
+            </div>
+          </div>
+
+          <!-- 5. Hari Pernikahan (Risma (397).JPG) -->
+          <div class="relative pl-12" data-aos="fade-up">
+            <div class="timeline-dot bg-dark text-gold">
+              <i class="fa-solid fa-star text-xs"></i>
+            </div>
+            <div class="rounded-2xl p-4 shadow-md bg-gradient-to-br from-[#2C3E50] to-[#3A5068] text-white border border-gold/40">
+              <div class="timeline-photo-frame" onclick="openLightbox('Assets/photos/Risma (397).JPG')">
+                <img src="Assets/photos/Risma (397).JPG" alt="Hari Pernikahan" class="timeline-photo" loading="lazy" />
+              </div>
+              <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-gold/20 text-gold border border-gold/40 mb-1.5">Pelabuhan Terakhir</span>
+              <h3 class="font-cormorant text-xl font-bold text-white mb-1">Hari Pernikahan</h3>
+              <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+                Insya Allah, di hadapan Allah SWT dan para saksi, kami mengikrarkan janji suci pernikahan menuju keluarga Sakinah, Mawaddah, Warahmah.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floral Section Divider 4 (Ornamen 1) -->
+    <div class="section-divider-floral" aria-hidden="true" data-aos="zoom-in">
+      <img src="Assets/Ornamen 1.png" alt="" class="floral-divider-img" loading="lazy" />
+    </div>
+
+    <!-- ===== 5. GALERI FOTO (Semua 22 Foto dari Assets/photos) ===== -->
+    <section id="gallery" class="relative overflow-hidden py-16 px-6 bg-gradient-to-b from-[#F5EFE6] to-[#ECE3D5]">
+      <!-- Corner Floral Decor Top-Left (Border 3) -->
+      <div class="floral-corner floral-corner-tl" aria-hidden="true">
+        <img src="Assets/Border 3.png" alt="" loading="lazy" />
+      </div>
+
+      <!-- Corner Floral Decor Bottom-Right (Border 6) -->
+      <div class="floral-corner floral-corner-br" aria-hidden="true">
+        <img src="Assets/Border 6.png" alt="" loading="lazy" />
+      </div>
+
+      <div class="max-w-md mx-auto relative z-10">
+        <div class="text-center mb-8" data-aos="fade-up">
+          <p class="section-label mb-1">Galeri Prewedding</p>
+          <h2 class="text-3xl font-bold section-heading">Momen Berharga</h2>
+          <p class="text-xs sm:text-sm text-sage mt-2">Ketuk foto untuk melihat tampilan penuh</p>
+        </div>
+
+        <!-- Bento / Masonry Responsive Grid (22 Photos) -->
+        <div class="grid grid-cols-2 gap-3" data-aos="fade-up">
+          <!-- 1 & 2 (Portrait Edited) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma-(70) Edited.jpg')">
+            <img src="Assets/photos/Risma-(70) Edited.jpg" alt="Galeri Prewedding 1" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma-(269) Edited.jpg')">
+            <img src="Assets/photos/Risma-(269) Edited.jpg" alt="Galeri Prewedding 2" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 3 & 4 (Portrait) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (174).JPG')">
+            <img src="Assets/photos/Risma (174).JPG" alt="Galeri Prewedding 3" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (200).JPG')">
+            <img src="Assets/photos/Risma (200).JPG" alt="Galeri Prewedding 4" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 5 & 6 (Portrait) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (216).JPG')">
+            <img src="Assets/photos/Risma (216).JPG" alt="Galeri Prewedding 5" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (220).JPG')">
+            <img src="Assets/photos/Risma (220).JPG" alt="Galeri Prewedding 6" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 7 & 8 (Portrait Edited) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma-(270) Edited.jpg')">
+            <img src="Assets/photos/Risma-(270) Edited.jpg" alt="Galeri Prewedding 7" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma-(274) Edited.jpg')">
+            <img src="Assets/photos/Risma-(274) Edited.jpg" alt="Galeri Prewedding 8" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 9 & 10 (Portrait) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (230).JPG')">
+            <img src="Assets/photos/Risma (230).JPG" alt="Galeri Prewedding 9" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (237).JPG')">
+            <img src="Assets/photos/Risma (237).JPG" alt="Galeri Prewedding 10" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 11 & 12 (Portrait) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (277).JPG')">
+            <img src="Assets/photos/Risma (277).JPG" alt="Galeri Prewedding 11" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (300).JPG')">
+            <img src="Assets/photos/Risma (300).JPG" alt="Galeri Prewedding 12" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 13 & 14 (Portrait) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (309).JPG')">
+            <img src="Assets/photos/Risma (309).JPG" alt="Galeri Prewedding 13" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (317).JPG')">
+            <img src="Assets/photos/Risma (317).JPG" alt="Galeri Prewedding 14" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 15 & 16 (Portrait Edited) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma-(276) Edited.jpg')">
+            <img src="Assets/photos/Risma-(276) Edited.jpg" alt="Galeri Prewedding 15" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma-(297) Edited.jpg')">
+            <img src="Assets/photos/Risma-(297) Edited.jpg" alt="Galeri Prewedding 16" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 17 & 18 (Portrait) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (326).JPG')">
+            <img src="Assets/photos/Risma (326).JPG" alt="Galeri Prewedding 17" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (347).JPG')">
+            <img src="Assets/photos/Risma (347).JPG" alt="Galeri Prewedding 18" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 19 & 20 (Portrait Solo Risma & Rizal) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (358).JPG')">
+            <img src="Assets/photos/Risma (358).JPG" alt="Galeri Prewedding 19" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (378).JPG')">
+            <img src="Assets/photos/Risma (378).JPG" alt="Galeri Prewedding 20" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+
+          <!-- 21 & 22 (Portrait) -->
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (392).JPG')">
+            <img src="Assets/photos/Risma (392).JPG" alt="Galeri Prewedding 21" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+          <div class="gallery-card aspect-[3/4]" onclick="openLightbox('Assets/photos/Risma (397).JPG')">
+            <img src="Assets/photos/Risma (397).JPG" alt="Galeri Prewedding 22" loading="lazy" />
+            <div class="gallery-overlay"><i class="fa-solid fa-magnifying-glass-plus text-white text-sm"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floral Section Divider 5 (Ornamen 1) -->
+    <div class="section-divider-floral" aria-hidden="true" data-aos="zoom-in">
+      <img src="Assets/Ornamen 1.png" alt="" class="floral-divider-img" loading="lazy" />
+    </div>
+
+    <!-- ===== 6. FR-05 & FR-07: MODUL RSVP, USULAN LAGU & BUKU UCAPAN REAL-TIME ===== -->
+    <section id="rsvp" class="relative overflow-hidden py-16 px-6 bg-primary">
+      <!-- Corner Floral Decor Bottom-Left (Border 1) -->
+      <div class="floral-corner floral-corner-bl" aria-hidden="true">
+        <img src="Assets/Border 1.png" alt="" loading="lazy" />
+      </div>
+
+      <div class="max-w-md mx-auto relative z-10">
+        <div class="text-center mb-8" data-aos="fade-up">
+          <p class="section-label mb-1">Konfirmasi Kehadiran</p>
+          <h2 class="text-3xl font-bold section-heading">RSVP &amp; Doa Restu</h2>
+          <p class="text-xs sm:text-sm text-sage mt-2">Merupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir</p>
+        </div>
+
+        <!-- Form RSVP -->
+        <form id="rsvp-form" class="rounded-2xl p-6 mb-8 bg-white shadow-sm border border-gold/20" data-aos="fade-up">
+          <!-- Nama -->
+          <div class="mb-4">
+            <label for="rsvp-name" class="block text-xs font-bold text-sage uppercase tracking-wider mb-1.5">Nama Lengkap *</label>
+            <input type="text" id="rsvp-name" name="rsvp-name" class="form-input" placeholder="Masukkan nama lengkap Anda" required />
+          </div>
+
+          <!-- Konfirmasi Kehadiran -->
+          <div class="mb-4">
+            <span class="block text-xs font-bold text-sage uppercase tracking-wider mb-2">Konfirmasi Kehadiran *</span>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="radio-pill">
+                <input type="radio" name="kehadiran" id="hadir" value="Hadir" checked required />
+                <label for="hadir" class="w-full"><i class="fa-solid fa-circle-check text-xs"></i> Hadir</label>
+              </div>
+              <div class="radio-pill">
+                <input type="radio" name="kehadiran" id="tidak-hadir" value="Tidak Hadir" />
+                <label for="tidak-hadir" class="w-full"><i class="fa-solid fa-circle-xmark text-xs"></i> Tidak</label>
+              </div>
+              <div class="radio-pill">
+                <input type="radio" name="kehadiran" id="masih-ragu" value="Masih Ragu" />
+                <label for="masih-ragu" class="w-full"><i class="fa-solid fa-circle-question text-xs"></i> Ragu</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jumlah Tamu (PRD FR-05: 1-2 Orang) -->
+          <div class="mb-4">
+            <label for="rsvp-guests" class="block text-xs font-bold text-sage uppercase tracking-wider mb-1.5">Jumlah Tamu</label>
+            <select id="rsvp-guests" name="rsvp-guests" class="form-input cursor-pointer">
+              <option value="1">1 Orang</option>
+              <option value="2">2 Orang</option>
+            </select>
+          </div>
+
+          <!-- Pesan / Doa -->
+          <div class="mb-4">
+            <label for="rsvp-message" class="block text-xs font-bold text-sage uppercase tracking-wider mb-1.5">Ucapan &amp; Doa *</label>
+            <textarea id="rsvp-message" name="rsvp-message" class="form-input resize-none" rows="3" placeholder="Tuliskan doa dan ucapan selamat untuk kedua mempelai..." required></textarea>
+          </div>
+
+          <!-- FR-07: Fitur Usulan Lagu (Song Request - Opsional) -->
+          <div class="mb-5">
+            <label for="rsvp-song" class="block text-xs font-bold text-sage uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-compact-disc text-gold mr-1"></i>Usulan Lagu Acara <span class="font-normal lowercase text-sage/75">(opsional)</span>
+            </label>
+            <input type="text" id="rsvp-song" name="rsvp-song" class="form-input" placeholder="Contoh: Payung Teduh - Akad" />
+          </div>
+
+          <!-- Tombol Submit -->
+          <button type="submit" id="rsvp-submit" class="touch-target action-btn btn-sage w-full py-3.5 rounded-xl font-bold text-sm">
+            <i class="fa-regular fa-paper-plane"></i>
+            <span>Kirim Konfirmasi &amp; Ucapan</span>
+          </button>
+
+          <!-- Indikator Loading -->
+          <div id="rsvp-loading" class="hidden items-center justify-center gap-2.5 mt-3 text-xs font-medium text-sage">
+            <i class="fa-solid fa-circle-notch spinner text-gold"></i>
+            <span>Menyimpan data kehadiran &amp; ucapan...</span>
+          </div>
+        </form>
+
+        <!-- Feed Buku Ucapan Real-Time -->
+        <div data-aos="fade-up">
+          <div class="flex items-center justify-between mb-4">
+            <p class="section-label">Buku Ucapan Tamu</p>
+            <span id="wishes-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage/15 text-sage">4 Ucapan</span>
+          </div>
+          <div id="wishes-feed" class="flex flex-col gap-3.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floral Section Divider 6 (Ornamen 1) -->
+    <div class="section-divider-floral" aria-hidden="true" data-aos="zoom-in">
+      <img src="Assets/Ornamen 1.png" alt="" class="floral-divider-img" loading="lazy" />
+    </div>
+
+    <!-- ===== 7. FR-06: AMPLOP DIGITAL & MICRO-INTERACTIONS ===== -->
+    <section id="amplop" class="relative overflow-hidden py-16 px-6 bg-gradient-to-b from-[#ECE3D5] to-[#F5EFE6]">
+      <!-- Corner Floral Decor Top-Right (Border 4) -->
+      <div class="floral-corner floral-corner-tr" aria-hidden="true">
+        <img src="Assets/Border 4.png" alt="" loading="lazy" />
+      </div>
+      <!-- Corner Floral Decor Bottom-Left (Border 7) -->
+      <div class="floral-corner floral-corner-bl" aria-hidden="true">
+        <img src="Assets/Border 7.png" alt="" loading="lazy" />
+      </div>
+      <div class="max-w-md mx-auto relative z-10">
+        <div class="text-center mb-8" data-aos="fade-up">
+          <p class="section-label mb-1">Tanda Kasih</p>
+          <h2 class="text-3xl font-bold section-heading">Amplop Digital</h2>
+          <p class="text-xs sm:text-sm text-sage mt-2 leading-relaxed">
+            Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun apabila memberi adalah ungkapan tanda kasih, Anda dapat mengirimkannya secara cashless melalui:
+          </p>
+        </div>
+
+        <!-- Daftar Rekening (Accordion) -->
+        <div class="flex flex-col gap-3.5" data-aos="fade-up">
+          <!-- Bank BCA -->
+          <div class="rounded-2xl overflow-hidden bg-white shadow-sm border border-gold/20">
+            <button type="button" class="accordion-btn open touch-target w-full flex items-center justify-between p-4 text-left" onclick="toggleAccordion(this)">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-white text-xs bg-[#005baa]">BCA</div>
+                <div>
+                  <p class="font-bold text-sm text-dark">Bank Central Asia (BCA)</p>
+                  <p class="text-xs text-sage">a.n. <span data-bank-holder-0>Rismadani Riana Prindasari</span></p>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-icon text-xs text-sage"></i>
+            </button>
+            <div class="accordion-content open">
+              <div class="bank-card mx-4 mb-4">
+                <p class="text-[11px] uppercase tracking-widest text-white/65 mb-1">Nomor Rekening BCA</p>
+                <p class="font-cormorant text-2xl sm:text-3xl font-bold tracking-wider text-gold mb-4" data-bank-number-0>1234 5678 90</p>
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] text-white/60">Atas Nama</p>
+                    <p class="font-semibold text-sm text-white" data-bank-holder-0>Rismadani Riana Prindasari</p>
+                  </div>
+                  <button type="button" class="copy-btn" onclick="handleCopyRekening('1234567890', this)">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Salin Rekening</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bank BRI -->
+          <div class="rounded-2xl overflow-hidden bg-white shadow-sm border border-gold/20">
+            <button type="button" class="accordion-btn touch-target w-full flex items-center justify-between p-4 text-left" onclick="toggleAccordion(this)">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-white text-xs bg-[#00529C]">BRI</div>
+                <div>
+                  <p class="font-bold text-sm text-dark">Bank Rakyat Indonesia (BRI)</p>
+                  <p class="text-xs text-sage">a.n. <span data-bank-holder-1>M Rizal Rizki Hansyah</span></p>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-icon text-xs text-sage"></i>
+            </button>
+            <div class="accordion-content">
+              <div class="bank-card mx-4 mb-4">
+                <p class="text-[11px] uppercase tracking-widest text-white/65 mb-1">Nomor Rekening BRI</p>
+                <p class="font-cormorant text-2xl sm:text-3xl font-bold tracking-wider text-gold mb-4" data-bank-number-1>0987 6543 21</p>
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] text-white/60">Atas Nama</p>
+                    <p class="font-semibold text-sm text-white" data-bank-holder-1>M Rizal Rizki Hansyah</p>
+                  </div>
+                  <button type="button" class="copy-btn" onclick="handleCopyRekening('0987654321', this)">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Salin Rekening</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QRIS Section -->
+          <div class="rounded-2xl overflow-hidden bg-white shadow-sm border border-gold/20">
+            <button type="button" class="accordion-btn touch-target w-full flex items-center justify-between p-4 text-left" onclick="toggleAccordion(this)">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-white text-xs bg-sage">
+                  <i class="fa-solid fa-qrcode text-base"></i>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-dark">Scan QRIS</p>
+                  <p class="text-xs text-sage">Mendukung Semua E-Wallet &amp; Mobile Banking</p>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-icon text-xs text-sage"></i>
+            </button>
+            <div class="accordion-content">
+              <div class="mx-4 mb-4 p-5 rounded-xl bg-primary/60 border border-dashed border-sage/40 text-center">
+                <div class="w-44 h-44 mx-auto rounded-xl bg-white p-3 shadow-sm flex flex-col items-center justify-center border border-gold/30">
+                  <i class="fa-solid fa-qrcode text-6xl text-dark/80 mb-2"></i>
+                  <span class="text-[11px] font-semibold text-sage">QRIS <span data-bride-name>Risma</span> &amp; <span data-groom-name>Rizal</span></span>
+                </div>
+                <p class="text-xs text-sage mt-3">Scan kode QR di atas menggunakan aplikasi m-Banking, GoPay, OVO, DANA, atau ShopeePay</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8. PENUTUP & FOOTER ===== -->
+    <footer class="py-14 px-6 text-center bg-dark text-white relative overflow-hidden">
+      <!-- Corner Floral Decor Top-Left (Border 3) -->
+      <div class="floral-corner floral-corner-tl floral-corner-footer" aria-hidden="true">
+        <img src="Assets/Border 3.png" alt="" loading="lazy" />
+      </div>
+
+      <!-- Corner Floral Decor Top-Right (Border 4) -->
+      <div class="floral-corner floral-corner-tr floral-corner-footer" aria-hidden="true">
+        <img src="Assets/Border 4.png" alt="" loading="lazy" />
+      </div>
+
+      <div class="max-w-md mx-auto relative z-10">
+        <!-- Foto Penutup Lingkaran -->
+        <div class="w-24 h-24 mx-auto mb-4 rounded-full p-1 bg-gradient-to-tr from-gold to-sage shadow-lg">
+          <img src="Assets/photos/Risma-(297) Edited.jpg" alt="Pasangan Pengantin" class="w-full h-full object-cover object-top rounded-full border-2 border-dark" loading="lazy" />
+        </div>
+
+        <p class="text-xs sm:text-sm text-white/75 leading-relaxed mb-5">
+          Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami.
+        </p>
+
+        <p class="text-xs font-semibold text-gold uppercase tracking-widest mb-2">Kami yang berbahagia,</p>
+        <h2 class="font-cormorant text-4xl font-bold italic text-white">
+          <span data-bride-name>Risma</span> <span class="text-gold not-italic">&amp;</span> <span data-groom-name>Rizal</span>
+        </h2>
+
+        <div class="mt-4 space-y-1 text-xs sm:text-sm text-white/80">
+          <p>Kel. <span data-bride-parents>Bapak Supriyadi &amp; Ibu Indah Dwi Susilowati</span></p>
+          <p>Kel. <span data-groom-parents>Bapak Ahmad Fazri &amp; Ibu Anis Wijayanti</span></p>
+        </div>
+
+        <div class="gold-line max-w-[140px] mx-auto my-5 opacity-50"></div>
+        <p class="text-[11px] text-white/45">Dibuat dengan penuh cinta • Undangan Digital Interaktif</p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Main JavaScript -->
+  <script src="js/main.js"></script>
+</body>
+</html>
