@@ -2,6 +2,13 @@
 *.zip
 Prewed Risma 24 Okt 2026-20261130T072651Z-1-001/
 
+# Raw high-res source images (web uses optimized Assets/web/ instead)
+Assets/photos/
+Assets/*.jpg
+Assets/*.JPG
+Assets/*.png
+Assets/*.PNG
+
 # OS / Editor files
 .DS_Store
 Thumbs.db
