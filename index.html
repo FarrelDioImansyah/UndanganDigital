@@ -51,6 +51,21 @@
   <!-- ===== TOAST NOTIFICATION ===== -->
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <!-- ===== BACKGROUND MUSIC (BACKSOUND) ===== -->
+  <audio id="bg-music" loop preload="none">
+    <source src="Assets/mp3.mp3" type="audio/mpeg" />
+  </audio>
+  <button
+    type="button"
+    id="music-toggle"
+    class="touch-target"
+    aria-label="Putar atau jeda musik latar"
+    aria-pressed="false"
+    title="Musik Latar"
+  >
+    <i id="music-icon" class="fa-solid fa-compact-disc"></i>
+  </button>
+
   <!-- ===== LIGHTBOX MODAL (Untuk Zoom Galeri & Foto) ===== -->
   <div id="lightbox-modal" onclick="closeLightbox(event)" role="dialog" aria-modal="true" aria-label="Pratinjau Foto">
     <button type="button" onclick="closeLightbox(event)" class="touch-target fixed top-5 right-5 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/30 transition z-20" aria-label="Tutup foto">

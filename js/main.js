@@ -96,6 +96,15 @@ function openInvitation() {
     cover.classList.add("closing");
   }
 
+  // Mulai musik latar saat tamu menekan tombol Buka Undangan
+  playMusic(true);
+
+  // Tampilkan tombol kontrol musik mengambang
+  const musicToggle = document.getElementById("music-toggle");
+  if (musicToggle) {
+    musicToggle.classList.add("visible");
+  }
+
   // Buka kunci scroll & tampilkan konten utama
   document.body.classList.remove("scroll-locked");
 
@@ -811,7 +820,105 @@ function initFloralParallax() {
 }
 
 // ============================================================
-// 11. INITIALIZATION ON DOM READY
+// 11. BACKGROUND MUSIC PLAYER (BACKSOUND)
+// ============================================================
+let isMusicPlaying = false;
+let userPausedMusic = false;
+let musicFadeTimer = null;
+
+function updateMusicButtonUI(playing) {
+  const btn = document.getElementById("music-toggle");
+  const icon = document.getElementById("music-icon");
+  if (!btn || !icon) return;
+
+  btn.classList.toggle("playing", playing);
+  btn.classList.toggle("paused", !playing);
+  btn.setAttribute("aria-pressed", playing ? "true" : "false");
+  icon.className = playing ? "fa-solid fa-compact-disc" : "fa-solid fa-volume-xmark";
+}
+
+function playMusic(withFade) {
+  const audio = document.getElementById("bg-music");
+  if (!audio) return;
+
+  if (musicFadeTimer) {
+    clearInterval(musicFadeTimer);
+    musicFadeTimer = null;
+  }
+
+  const targetVolume = 0.7;
+  audio.volume = withFade ? 0.05 : targetVolume;
+
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.then === "function") {
+    playPromise.then(function () {
+      isMusicPlaying = true;
+      updateMusicButtonUI(true);
+
+      if (withFade) {
+        musicFadeTimer = setInterval(function () {
+          if (audio.volume + 0.08 >= targetVolume) {
+            audio.volume = targetVolume;
+            clearInterval(musicFadeTimer);
+            musicFadeTimer = null;
+          } else {
+            audio.volume = +(audio.volume + 0.08).toFixed(2);
+          }
+        }, 80);
+      }
+    }).catch(function () {
+      isMusicPlaying = false;
+      updateMusicButtonUI(false);
+    });
+  }
+}
+
+function pauseMusic() {
+  const audio = document.getElementById("bg-music");
+  if (!audio) return;
+
+  if (musicFadeTimer) {
+    clearInterval(musicFadeTimer);
+    musicFadeTimer = null;
+  }
+
+  audio.pause();
+  isMusicPlaying = false;
+  updateMusicButtonUI(false);
+}
+
+function toggleMusic() {
+  if (isMusicPlaying) {
+    userPausedMusic = true;
+    pauseMusic();
+    showToast("Musik latar dijeda");
+  } else {
+    userPausedMusic = false;
+    playMusic(false);
+    showToast("Musik latar dinyalakan");
+  }
+}
+
+function initMusicPlayer() {
+  const btn = document.getElementById("music-toggle");
+  if (btn) {
+    btn.addEventListener("click", toggleMusic);
+  }
+
+  // Jeda otomatis saat tab disembunyikan, lanjutkan lagi saat kembali
+  document.addEventListener("visibilitychange", function () {
+    const audio = document.getElementById("bg-music");
+    if (!audio) return;
+    if (document.hidden && isMusicPlaying) {
+      audio.pause();
+    } else if (!document.hidden && isMusicPlaying && !userPausedMusic) {
+      audio.play().catch(function () {});
+    }
+  });
+}
+
+// ============================================================
+// 12. INITIALIZATION ON DOM READY
 // ============================================================
 document.addEventListener("DOMContentLoaded", function () {
   applyConfigToDOM();
@@ -845,6 +952,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Inisialisasi Cover Depth Parallax
   initCoverParallax();
+
+  // Inisialisasi Kontrol Musik Latar
+  initMusicPlayer();
 
   // Inisialisasi AOS (Animate On Scroll)
   if (typeof AOS !== "undefined") {

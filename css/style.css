@@ -940,3 +940,60 @@ img {
     width: 150px;
   }
 }
+
+/* ─── Floating Background Music Button ─── */
+@keyframes musicSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+#music-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 1000;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-sage) 0%, var(--color-sage-dark) 100%);
+  color: var(--color-white);
+  border: 2px solid rgba(212, 175, 55, 0.75);
+  box-shadow: 0 8px 22px rgba(44, 62, 80, 0.25);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.9);
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease, background 0.25s ease;
+}
+
+#music-toggle.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+#music-toggle:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+#music-toggle i {
+  font-size: 1.15rem;
+}
+
+#music-toggle.playing i {
+  animation: musicSpin 4.5s linear infinite;
+}
+
+#music-toggle.paused {
+  background: rgba(44, 62, 80, 0.85);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #music-toggle.playing i {
+    animation: none;
+  }
+}
