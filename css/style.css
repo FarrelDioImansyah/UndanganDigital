@@ -730,13 +730,17 @@ img {
   50% { transform: rotate(2.2deg); }
 }
 
-/* Section Dividers (Ornamen 1.png) */
+/* Section Dividers (Ornamen 1 — mengambang mulus tepat di sambungan antar section) */
 .section-divider-floral {
+  position: relative;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 12px 24px;
+  margin-top: -36px;
+  margin-bottom: -36px;
+  padding: 0 24px;
   width: 100%;
   pointer-events: none;
   user-select: none;
@@ -752,7 +756,7 @@ img {
 }
 
 .floral-divider-img {
-  width: min(170px, 48vw);
+  width: min(155px, 44vw);
   height: auto;
   display: block;
   object-fit: contain;
@@ -786,26 +790,26 @@ img {
 }
 
 .floral-corner-tl {
-  top: -8px;
-  left: -8px;
+  top: 0;
+  left: 0;
   transform: translate3d(0, var(--corner-y, 0px), 0);
 }
 
 .floral-corner-tr {
-  top: -8px;
-  right: -8px;
+  top: 0;
+  right: 0;
   transform: translate3d(0, var(--corner-y, 0px), 0);
 }
 
 .floral-corner-bl {
-  bottom: -8px;
-  left: -8px;
+  bottom: 0;
+  left: 0;
   transform: translate3d(0, var(--corner-y, 0px), 0);
 }
 
 .floral-corner-br {
-  bottom: -8px;
-  right: -8px;
+  bottom: 0;
+  right: 0;
   transform: translate3d(0, var(--corner-y, 0px), 0);
 }
 

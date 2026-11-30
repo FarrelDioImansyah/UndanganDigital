@@ -783,15 +783,14 @@ function initFloralParallax() {
       item.img.style.objectPosition = "center " + posY.toFixed(1) + "%";
     });
 
-    // 6. Corner Floral Ornaments Counter-Scroll Drift
+    // 6. Corner Floral Ornaments Subtle Drift (arah seragam agar bunga sambungan tidak terpisah)
     floralCorners.forEach(function (corner) {
       const parent = corner.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
       if (rect.bottom < -100 || rect.top > vh + 100) return;
       const progress = getViewportProgress(rect);
-      const dir = (corner.classList.contains("floral-corner-bl") || corner.classList.contains("floral-corner-br")) ? -1 : 1;
-      corner.style.setProperty("--corner-y", (progress * 18 * dir).toFixed(2) + "px");
+      corner.style.setProperty("--corner-y", (progress * 6).toFixed(2) + "px");
     });
   }
 
