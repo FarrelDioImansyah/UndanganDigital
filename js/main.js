@@ -4,8 +4,8 @@
 const CONFIG = {
   groomName: "Rizal",
   brideName: "Risma",
-  groomFull: "M Rizal Rizki Hansyah",
-  brideFull: "Rismadani Riana Prindasari",
+  groomFull: "M. Rizal Rizki Hansyah S.T",
+  brideFull: "Ns. Rismadani Riana P, S.Kep",
   groomParents: "Bapak Ahmad Fazri & Ibu Anis Wijayanti",
   brideParents: "Bapak Supriyadi & Ibu Indah Dwi Susilowati",
   weddingDate: "2027-01-16T08:00:00+07:00",
