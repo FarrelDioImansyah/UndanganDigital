@@ -18,8 +18,8 @@ const CONFIG = {
   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Jln.+Joyosukarto+Dusun+Krajan+RT+03+RW+01+Kalibaru+Banyuwangi",
   wazeUrl: "https://waze.com/ul?q=Jln.%20Joyosukarto%20Dusun%20Krajan%20Kalibaru%20Banyuwangi",
   bankAccounts: [
-    { bank: "BCA", number: "1234567890", formatted: "1234 5678 90", holder: "Rismadani Riana Prindasari" },
-    { bank: "BRI", number: "0987654321", formatted: "0987 6543 21", holder: "M Rizal Rizki Hansyah" }
+    { bank: "BCA", number: "2631261827", formatted: "2631 2618 27", holder: "RISMADANI RIANA P" },
+    { bank: "BNI", number: "1907510562", formatted: "1907 5105 62", holder: "RISMADANI RIANA P" }
   ],
   googleCalendarTitle: "Pernikahan Risma & Rizal"
 };
@@ -117,9 +117,10 @@ function openInvitation() {
       cover.style.display = "none";
     }
     if (typeof AOS !== "undefined") {
-      AOS.refresh();
+      AOS.refreshHard();
     }
     initFloralParallax();
+    window.dispatchEvent(new Event("resize"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, 700);
 }
@@ -918,7 +919,249 @@ function initMusicPlayer() {
 }
 
 // ============================================================
-// 12. INITIALIZATION ON DOM READY
+// 12. GALLERY CAROUSEL WITH PROGRESS SCRUBBER & AUTO-PLAY
+// ============================================================
+function initGalleryCarousel() {
+  const track = document.getElementById("carousel-track");
+  const scrubber = document.getElementById("carousel-scrubber");
+  const fill = document.getElementById("carousel-scrubber-fill");
+  const thumb = document.getElementById("carousel-scrubber-thumb");
+  const counter = document.getElementById("carousel-counter");
+  const prevBtn = document.getElementById("carousel-prev");
+  const nextBtn = document.getElementById("carousel-next");
+  const autoBtn = document.getElementById("carousel-autoplay-btn");
+  const autoIcon = document.getElementById("carousel-autoplay-icon");
+
+  if (!track || !scrubber || !fill || !thumb) return;
+
+  const slides = Array.from(track.querySelectorAll(".carousel-slide"));
+  const total = slides.length;
+  if (total === 0) return;
+
+  let currentIndex = 0;
+  let isAutoPlay = !prefersReducedMotion();
+  let isHovering = false;
+  let isScrubbing = false;
+  let isPointerDragging = false;
+  let autoTimer = null;
+  let rafId = null;
+
+  function getMaxScroll() {
+    return Math.max(1, track.scrollWidth - track.clientWidth);
+  }
+
+  function getSlideCenterLeft(index) {
+    const slide = slides[index];
+    if (!slide) return 0;
+    const raw = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+    return Math.max(0, Math.min(getMaxScroll(), raw));
+  }
+
+  function findClosestSlideIndex() {
+    const viewportCenter = track.scrollLeft + track.clientWidth / 2;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    slides.forEach(function (slide, idx) {
+      const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+      const dist = Math.abs(viewportCenter - slideCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }
+
+  function updateScrubberUI() {
+    const maxScroll = getMaxScroll();
+    const progress = Math.max(0, Math.min(1, track.scrollLeft / maxScroll));
+
+    // Update fill & draggable thumb position
+    fill.style.transform = "scaleX(" + Math.max(0.02, progress).toFixed(4) + ")";
+    const trackWidth = scrubber.clientWidth;
+    const thumbWidth = thumb.offsetWidth || 22;
+    const thumbX = progress * Math.max(0, trackWidth - thumbWidth);
+    thumb.style.left = thumbX.toFixed(1) + "px";
+
+    // Update active slide & counter
+    currentIndex = findClosestSlideIndex();
+    slides.forEach(function (s, idx) {
+      s.classList.toggle("is-active", idx === currentIndex);
+    });
+
+    if (counter) {
+      counter.textContent = (currentIndex + 1) + " / " + total;
+    }
+    scrubber.setAttribute("aria-valuenow", String(currentIndex + 1));
+  }
+
+  function scheduleUIUpdate() {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(function () {
+      updateScrubberUI();
+      rafId = null;
+    });
+  }
+
+  function goToSlide(index, smooth) {
+    const targetIdx = (index % total + total) % total;
+    track.scrollTo({
+      left: getSlideCenterLeft(targetIdx),
+      behavior: smooth === false ? "auto" : "smooth"
+    });
+  }
+
+  function updateAutoPlayUI() {
+    if (!autoBtn || !autoIcon) return;
+    autoBtn.setAttribute("aria-pressed", isAutoPlay ? "true" : "false");
+    autoBtn.setAttribute("aria-label", isAutoPlay ? "Jeda slider otomatis" : "Putar slider otomatis");
+    autoIcon.className = isAutoPlay ? "fa-solid fa-pause text-[11px]" : "fa-solid fa-play text-[11px]";
+  }
+
+  function stopAutoPlayTimer() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  function startAutoPlayTimer() {
+    stopAutoPlayTimer();
+    if (!isAutoPlay) return;
+    autoTimer = setInterval(function () {
+      const lightbox = document.getElementById("lightbox-modal");
+      const lightboxOpen = lightbox && lightbox.classList.contains("active");
+      if (isHovering || isScrubbing || isPointerDragging || document.hidden || lightboxOpen) {
+        return;
+      }
+      goToSlide(currentIndex + 1, true);
+    }, 3200);
+  }
+
+  // Scroll listener
+  track.addEventListener("scroll", scheduleUIUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUIUpdate, { passive: true });
+
+  // Pause saat hover / sentuh
+  track.addEventListener("mouseenter", function () { isHovering = true; });
+  track.addEventListener("mouseleave", function () { isHovering = false; });
+  track.addEventListener("touchstart", function () { isHovering = true; }, { passive: true });
+  track.addEventListener("touchend", function () {
+    setTimeout(function () { isHovering = false; }, 1200);
+  }, { passive: true });
+
+  // Desktop drag-to-scroll (dengan guard agar drag tidak memicu lightbox)
+  let dragStartX = 0;
+  let dragStartScroll = 0;
+  let hasDragged = false;
+
+  track.addEventListener("mousedown", function (e) {
+    if (e.button !== 0) return;
+    isPointerDragging = true;
+    hasDragged = false;
+    dragStartX = e.clientX;
+    dragStartScroll = track.scrollLeft;
+    track.classList.add("is-dragging");
+  });
+
+  window.addEventListener("mousemove", function (e) {
+    if (!isPointerDragging) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 6) hasDragged = true;
+    track.scrollLeft = dragStartScroll - dx;
+  });
+
+  window.addEventListener("mouseup", function () {
+    if (!isPointerDragging) return;
+    isPointerDragging = false;
+    track.classList.remove("is-dragging");
+    if (hasDragged) {
+      goToSlide(findClosestSlideIndex(), true);
+      setTimeout(function () { hasDragged = false; }, 60);
+    }
+  });
+
+  track.addEventListener("click", function (e) {
+    if (hasDragged) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // Interactive Progress Scrubber (klik & geser jari/mouse)
+  function scrubFromClientX(clientX) {
+    const rect = scrubber.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    track.scrollLeft = ratio * getMaxScroll();
+    updateScrubberUI();
+  }
+
+  scrubber.addEventListener("pointerdown", function (e) {
+    isScrubbing = true;
+    track.classList.add("is-scrubbing");
+    scrubber.classList.add("is-scrubbing");
+    if (scrubber.setPointerCapture) {
+      scrubber.setPointerCapture(e.pointerId);
+    }
+    scrubFromClientX(e.clientX);
+  });
+
+  scrubber.addEventListener("pointermove", function (e) {
+    if (!isScrubbing) return;
+    scrubFromClientX(e.clientX);
+  });
+
+  function endScrub() {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    track.classList.remove("is-scrubbing");
+    scrubber.classList.remove("is-scrubbing");
+    goToSlide(findClosestSlideIndex(), true);
+  }
+
+  scrubber.addEventListener("pointerup", endScrub);
+  scrubber.addEventListener("pointercancel", endScrub);
+
+  scrubber.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goToSlide(currentIndex + 1, true);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goToSlide(currentIndex - 1, true);
+    }
+  });
+
+  // Tombol Prev, Next & Auto-Play Toggle
+  if (prevBtn) {
+    prevBtn.addEventListener("click", function () {
+      goToSlide(currentIndex - 1, true);
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function () {
+      goToSlide(currentIndex + 1, true);
+    });
+  }
+  if (autoBtn) {
+    autoBtn.addEventListener("click", function () {
+      isAutoPlay = !isAutoPlay;
+      updateAutoPlayUI();
+      if (isAutoPlay) {
+        startAutoPlayTimer();
+      } else {
+        stopAutoPlayTimer();
+      }
+    });
+  }
+
+  updateAutoPlayUI();
+  updateScrubberUI();
+  startAutoPlayTimer();
+}
+
+// ============================================================
+// 13. INITIALIZATION ON DOM READY
 // ============================================================
 document.addEventListener("DOMContentLoaded", function () {
   applyConfigToDOM();
@@ -956,13 +1199,17 @@ document.addEventListener("DOMContentLoaded", function () {
   // Inisialisasi Kontrol Musik Latar
   initMusicPlayer();
 
-  // Inisialisasi AOS (Animate On Scroll)
+  // Inisialisasi Galeri Carousel + Progress Scrubber
+  initGalleryCarousel();
+
+  // Inisialisasi AOS (Animate On Scroll — aktif saat scroll ke bawah & ke atas)
   if (typeof AOS !== "undefined") {
     AOS.init({
       duration: 750,
       easing: "ease-out-cubic",
-      once: true,
-      offset: 50
+      once: false,
+      mirror: true,
+      offset: 40
     });
   }
 });

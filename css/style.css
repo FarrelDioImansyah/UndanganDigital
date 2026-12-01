@@ -450,6 +450,134 @@ img {
   opacity: 1;
 }
 
+/* ─── Gallery Carousel & Progress Scrubber ─── */
+.carousel-wrapper {
+  position: relative;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 14px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 6px max(16px, calc(50vw - min(170px, 42vw))) 14px;
+  cursor: grab;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-track.is-dragging,
+.carousel-track.is-scrubbing {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  cursor: grabbing;
+}
+
+.carousel-slide {
+  flex: 0 0 min(340px, 84vw);
+  scroll-snap-align: center;
+  border: 2px solid rgba(212, 175, 55, 0.28);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, opacity 0.35s ease;
+}
+
+.carousel-slide img {
+  transform: scale(1.02);
+  pointer-events: none;
+  user-select: none;
+}
+
+.carousel-slide:hover img {
+  transform: scale(1.07);
+}
+
+.carousel-slide.is-active {
+  box-shadow: 0 14px 32px rgba(44, 62, 80, 0.16);
+  border-color: rgba(212, 175, 55, 0.65);
+}
+
+/* Progress Scrubber Bar */
+.carousel-scrubber-track {
+  position: relative;
+  height: 10px;
+  border-radius: 9999px;
+  background: rgba(110, 122, 110, 0.18);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+}
+
+.carousel-scrubber-track::before {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
+.carousel-scrubber-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-sage) 0%, var(--color-gold) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.carousel-scrubber-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-white);
+  border: 3px solid var(--color-gold);
+  box-shadow: 0 3px 10px rgba(44, 62, 80, 0.24);
+  transform: translate3d(0, -50%, 0);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+  pointer-events: none;
+}
+
+.carousel-scrubber-track.is-scrubbing .carousel-scrubber-thumb,
+.carousel-scrubber-track:hover .carousel-scrubber-thumb {
+  transform: translate3d(0, -50%, 0) scale(1.18);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.45);
+}
+
+.carousel-nav-btn,
+.carousel-autoplay-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-white);
+  color: var(--color-text);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 4px 12px rgba(44, 62, 80, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.carousel-nav-btn:hover,
+.carousel-autoplay-btn:hover {
+  background: var(--color-sage);
+  color: var(--color-white);
+  transform: translateY(-1px);
+}
+
 /* Lightbox Modal */
 #lightbox-modal {
   position: fixed;
@@ -730,16 +858,17 @@ img {
   50% { transform: rotate(2.2deg); }
 }
 
-/* Section Dividers (Ornamen 1 — mengambang mulus tepat di sambungan antar section) */
+/* Section Dividers (Ornamen 1 — mengambang mulus tepat di sambungan 0px antar section) */
 .section-divider-floral {
   position: relative;
   z-index: 6;
+  height: 0;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: -36px;
-  margin-bottom: -36px;
+  margin: 0;
   padding: 0 24px;
   width: 100%;
   pointer-events: none;
@@ -883,7 +1012,7 @@ img {
   position: fixed;
   pointer-events: none;
   user-select: none;
-  z-index: 4;
+  z-index: 1;
   opacity: 0;
   transition: opacity 0.6s ease;
   will-change: transform;
@@ -996,4 +1125,44 @@ img {
   #music-toggle.playing i {
     animation: none;
   }
+  .cover-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
+
+/* ─── Cover Staggered Entrance Reveal Animation ─── */
+@keyframes coverRevealUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cover-reveal {
+  opacity: 0;
+  animation: coverRevealUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cover-delay-1 { animation-delay: 0.08s; }
+.cover-delay-2 { animation-delay: 0.2s; }
+.cover-delay-3 { animation-delay: 0.34s; }
+.cover-delay-4 { animation-delay: 0.46s; }
+.cover-delay-5 { animation-delay: 0.58s; }
+.cover-delay-6 { animation-delay: 0.72s; }
+
+/* ─── Opening Section Staggered Reveal (aktif saat Buka Undangan diklik) ─── */
+#main-content.visible .opening-reveal {
+  animation: coverRevealUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#main-content.visible .opening-delay-1 { animation-delay: 0.25s; }
+#main-content.visible .opening-delay-2 { animation-delay: 0.38s; }
+#main-content.visible .opening-delay-3 { animation-delay: 0.50s; }
+#main-content.visible .opening-delay-4 { animation-delay: 0.64s; }
+#main-content.visible .opening-delay-5 { animation-delay: 0.78s; }
