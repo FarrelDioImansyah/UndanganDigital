@@ -789,7 +789,7 @@ function initFloralParallax() {
       const rect = item.wrap.getBoundingClientRect();
       if (rect.bottom < -80 || rect.top > vh + 80) return;
       const progress = getViewportProgress(rect);
-      const posY = 18 + progress * 8;
+      const posY = 34 + progress * 8;
       item.img.style.objectPosition = "center " + posY.toFixed(1) + "%";
     });
 
