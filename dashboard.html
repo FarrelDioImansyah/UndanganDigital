@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Undangan | Risma &amp; Rizal</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F5EFE6',
+            sage: '#6E7A6E',
+            'sage-dark': '#556055',
+            gold: '#D4AF37',
+            tan: '#C49A6C',
+            dark: '#2C3E50',
+          },
+          fontFamily: {
+            cormorant: ['"Cormorant Garamond"', 'serif'],
+            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E6E2DA;
+      color: #2C3E50;
+      margin: 0;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(44, 62, 80, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Mobile-First App Shell -->
+  <div class="max-w-md mx-auto min-h-dvh bg-primary shadow-2xl relative pb-24 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-sage text-white px-5 py-3.5 flex items-center justify-between shadow-sm">
+      <h1 id="header-title" class="text-base font-bold tracking-wide">Dashboard</h1>
+      <div class="flex items-center gap-2">
+        <button type="button" id="refresh-btn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="Muat ulang data" aria-label="Muat ulang data">
+          <i id="refresh-icon" class="fa-solid fa-rotate-right text-xs"></i>
+        </button>
+        <span class="px-2.5 py-1 rounded-md bg-white/15 text-[11px] font-semibold tracking-wide">Risma &amp; Rizal</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 py-5">
+
+      <!-- ===================================================== -->
+      <!-- TAB 1: DASHBOARD                                      -->
+      <!-- ===================================================== -->
+      <section id="tab-dashboard" class="tab-panel active space-y-4">
+        <!-- Hero Couple Card with Countdown -->
+        <div class="relative rounded-2xl overflow-hidden shadow-md bg-white border border-gold/20">
+          <div class="relative h-64 w-full overflow-hidden">
+            <img src="Assets/web/photos/Risma-(70) Edited.webp" alt="Risma & Rizal" class="w-full h-full object-cover object-[center_35%]" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>
+
+            <!-- Countdown Overlay -->
+            <div class="absolute bottom-3 left-3 right-3 rounded-xl bg-dark/75 backdrop-blur-md text-white px-3 py-2.5 border border-white/15">
+              <div class="grid grid-cols-7 items-center text-center">
+                <div>
+                  <div id="cd-days" class="text-lg font-bold leading-tight tabular-nums">00</div>
+                  <div class="text-[9px] uppercase tracking-wider text-white/75">Hari</div>
+                </div>
+                <div class="text-white/50 font-bold">:</div>
+                <div>
+                  <div id="cd-hours" class="text-lg font-bold leading-tight tabular-nums">00</div>
+                  <div class="text-[9px] uppercase tracking-wider text-white/75">Jam</div>
+                </div>
+                <div class="text-white/50 font-bold">:</div>
+                <div>
+                  <div id="cd-minutes" class="text-lg font-bold leading-tight tabular-nums">00</div>
+                  <div class="text-[9px] uppercase tracking-wider text-white/75">Menit</div>
+                </div>
+                <div class="text-white/50 font-bold">:</div>
+                <div>
+                  <div id="cd-seconds" class="text-lg font-bold leading-tight tabular-nums">00</div>
+                  <div class="text-[9px] uppercase tracking-wider text-white/75">Detik</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 text-center">
+            <h2 class="font-cormorant text-3xl font-bold text-sage-dark">Risma &amp; Rizal</h2>
+            <p class="text-xs text-sage mt-0.5">Sabtu, 16 Januari 2027 • 08.00 WIB - Selesai</p>
+
+            <!-- 2 Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+              <a href="index.html" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
+                <i class="fa-solid fa-eye text-[11px]"></i>
+                <span>Lihat Undangan</span>
+              </a>
+              <button type="button" onclick="switchTab('bagikan')" class="py-2.5 px-3 rounded-xl bg-tan hover:opacity-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
+                <i class="fa-solid fa-paper-plane text-[11px]"></i>
+                <span>Kirim Undangan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Stat Cards -->
+        <div class="space-y-3">
+          <!-- Tamu Terdaftar -->
+          <button type="button" onclick="switchTab('bagikan', 'guest-list-card')" class="w-full text-left bg-white rounded-2xl p-4 shadow-sm border border-gold/15 flex items-center justify-between hover:border-sage/40 transition">
+            <div>
+              <p class="text-xs text-sage font-medium">Tamu Terdaftar</p>
+              <p id="stat-guests" class="text-2xl font-bold text-dark mt-0.5 tabular-nums">0</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-tan/15 text-tan flex items-center justify-center">
+                <i class="fa-solid fa-users text-sm"></i>
+              </div>
+              <i class="fa-solid fa-chevron-right text-xs text-sage/60"></i>
+            </div>
+          </button>
+
+          <!-- Undangan Dibuka -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/15 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-sage font-medium">Undangan Dibuka</p>
+              <p id="stat-views" class="text-2xl font-bold text-dark mt-0.5 tabular-nums">0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-sage/15 text-sage flex items-center justify-center">
+              <i class="fa-solid fa-envelope-open text-sm"></i>
+            </div>
+          </div>
+
+          <!-- Total Ucapan -->
+          <button type="button" onclick="switchTab('ucapan')" class="w-full text-left bg-white rounded-2xl p-4 shadow-sm border border-gold/15 flex items-center justify-between hover:border-sage/40 transition">
+            <div>
+              <p class="text-xs text-sage font-medium">Total Ucapan &amp; RSVP</p>
+              <p id="stat-wishes" class="text-2xl font-bold text-dark mt-0.5 tabular-nums">0</p>
+              <p id="stat-wishes-sub" class="text-[11px] text-sage mt-0.5">0 Hadir • 0 Berhalangan • 0 Ragu</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center">
+                <i class="fa-solid fa-comments text-sm"></i>
+              </div>
+              <i class="fa-solid fa-chevron-right text-xs text-sage/60"></i>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 2: BAGIKAN UNDANGAN                               -->
+      <!-- ===================================================== -->
+      <section id="tab-bagikan" class="tab-panel space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-dark">Bagikan Undangan</h2>
+          <p class="text-xs text-sage mt-0.5">Buat daftar tamu dan bagikan tautan undangan personal.</p>
+        </div>
+
+        <!-- Template & Bulk Input Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/15 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-dark">Nama Tamu</span>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg border border-sage/30 text-sage font-medium">Template Pesan WA</span>
+          </div>
+
+          <!-- Gaya Template -->
+          <div>
+            <label for="template-style" class="block text-xs font-semibold text-sage mb-1">Gaya template</label>
+            <select id="template-style" class="w-full px-3 py-2.5 rounded-xl border border-sage/25 bg-primary/40 text-sm text-dark focus:outline-none focus:border-sage">
+              <option value="umum">Umum</option>
+              <option value="islami">Islami</option>
+              <option value="santai">Santai (Teman / Sahabat)</option>
+            </select>
+          </div>
+
+          <!-- Template Isi Pesan -->
+          <div>
+            <label for="template-message" class="block text-xs font-semibold text-sage mb-1">Template isi Pesan</label>
+            <textarea id="template-message" rows="7" class="w-full px-3 py-2.5 rounded-xl border border-sage/25 bg-white text-xs sm:text-sm text-dark leading-relaxed focus:outline-none focus:border-sage"></textarea>
+            <p class="text-[10px] text-sage/80 mt-1">Placeholder otomatis: <code>[nama_tamu]</code>, <code>[mempelai]</code>, <code>[link_undangan]</code></p>
+          </div>
+
+          <button type="button" id="save-template-btn" class="w-full py-2.5 rounded-xl bg-tan hover:opacity-95 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+            Pakai template ini
+          </button>
+
+          <!-- Bulk Guest Input -->
+          <div class="pt-2 border-t border-sage/15">
+            <label for="guest-bulk-input" class="block text-xs font-semibold text-sage mb-1">Daftar Nama Tamu</label>
+            <textarea id="guest-bulk-input" rows="4" class="w-full px-3 py-2.5 rounded-xl border border-sage/25 bg-primary/30 text-sm text-dark focus:outline-none focus:border-sage" placeholder="Contoh:&#10;Ibu Rina dan Keluarga&#10;Ahmad Fauzi"></textarea>
+            <p class="text-[11px] text-sage mt-1">Bisa tulis banyak nama tamu sekaligus, pisahkan dengan Enter.</p>
+          </div>
+
+          <button type="button" id="add-guests-btn" class="w-full py-3 rounded-xl bg-tan hover:opacity-95 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span>Buat Daftar Tamu</span>
+          </button>
+        </div>
+
+        <!-- Hasil Daftar Tamu -->
+        <div id="guest-list-card" class="bg-white rounded-2xl p-4 shadow-sm border border-gold/15">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-dark">Hasil Daftar Tamu</h3>
+            <span id="guest-list-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary text-sage border border-sage/20">0 tamu</span>
+          </div>
+          <div id="guest-list-container" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 3: UCAPAN & RSVP                                  -->
+      <!-- ===================================================== -->
+      <section id="tab-ucapan" class="tab-panel space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-dark">Ucapan &amp; RSVP</h2>
+          <p class="text-xs text-sage mt-0.5">Rekap kehadiran dan doa restu dari tamu undangan.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-sage/20">
+            <p id="rsvp-hadir-count" class="text-lg font-bold text-sage-dark tabular-nums">0</p>
+            <p class="text-[11px] text-sage">Hadir (<span id="rsvp-seats-count">0</span> org)</p>
+          </div>
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-red-200/70">
+            <p id="rsvp-absent-count" class="text-lg font-bold text-red-600 tabular-nums">0</p>
+            <p class="text-[11px] text-sage">Berhalangan</p>
+          </div>
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-gold/30">
+            <p id="rsvp-maybe-count" class="text-lg font-bold text-tan tabular-nums">0</p>
+            <p class="text-[11px] text-sage">Masih Ragu</p>
+          </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap gap-2" id="wishes-filter-group">
+          <button type="button" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sage text-white">Semua</button>
+          <button type="button" data-filter="Hadir" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/25">Hadir</button>
+          <button type="button" data-filter="Tidak Hadir" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/25">Berhalangan</button>
+          <button type="button" data-filter="Masih Ragu" class="filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/25">Masih Ragu</button>
+        </div>
+
+        <!-- Wishes Feed -->
+        <div id="dashboard-wishes-list" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (3 Tabs: Dashboard, Bagikan, Ucapan) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-sage/15 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-40">
+      <div class="grid grid-cols-3 h-16">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn flex flex-col items-center justify-center gap-1 text-sage-dark font-semibold">
+          <i class="fa-solid fa-table-cells-large text-base"></i>
+          <span class="text-[11px]">Dashboard</span>
+        </button>
+        <button type="button" data-tab="bagikan" onclick="switchTab('bagikan')" class="nav-btn flex flex-col items-center justify-center gap-1 text-sage/65">
+          <i class="fa-solid fa-user-plus text-base"></i>
+          <span class="text-[11px]">Bagikan</span>
+        </button>
+        <button type="button" data-tab="ucapan" onclick="switchTab('ucapan')" class="nav-btn flex flex-col items-center justify-center gap-1 text-sage/65">
+          <i class="fa-regular fa-comment-dots text-base"></i>
+          <span class="text-[11px]">Ucapan</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    const DASHBOARD_CONFIG = {
+      invitationUrl: "https://wedding-risma-rizal.vercel.app/",
+      coupleLabel: "Risma & Rizal",
+      weddingDate: "2027-01-16T08:00:00+07:00",
+      rsvpEndpoint: "https://script.google.com/macros/s/AKfycbz14zKqjB04DLwjA7r-k-gHSL3yDmSTi08HY4-XDomyVogwL9WvDZ8oKRf0MPkEMTk/exec"
+    };
+
+    const TEMPLATES = {
+      umum:
+        "Halo,\n\n" +
+        "Yth. [nama_tamu],\n\n" +
+        "Dengan penuh rasa syukur, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:\n\n" +
+        "[mempelai]\n\n" +
+        "Info lengkap acara dapat dilihat pada link undangan berikut:\n" +
+        "[link_undangan]\n\n" +
+        "Merupakan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\n" +
+        "Mohon maaf undangan hanya dibagikan melalui pesan ini. Terima kasih atas perhatian dan doa restunya.\n\n" +
+        "Salam hangat,\n" +
+        "[mempelai]",
+      islami:
+        "Assalamu'alaikum Warahmatullahi Wabarakatuh,\n\n" +
+        "Yth. [nama_tamu],\n\n" +
+        "Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:\n\n" +
+        "[mempelai]\n" +
+        "Sabtu, 16 Januari 2027\n\n" +
+        "Info lengkap acara dapat dilihat pada link undangan berikut:\n" +
+        "[link_undangan]\n\n" +
+        "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu.\n\n" +
+        "Wassalamu'alaikum Warahmatullahi Wabarakatuh.\n\n" +
+        "Kami yang berbahagia,\n" +
+        "[mempelai]",
+      santai:
+        "Hai [nama_tamu]!\n\n" +
+        "Kabar bahagia nih! Kami mengundang kamu untuk hadir di hari spesial pernikahan kami:\n\n" +
+        "[mempelai]\n" +
+        "Sabtu, 16 Januari 2027\n\n" +
+        "Detail acara & lokasinya bisa cek di undangan digital ini ya:\n" +
+        "[link_undangan]\n\n" +
+        "Ditunggu kehadiran dan doa restunya!"
+    };
+
+    const STORAGE_KEYS = {
+      guests: "undangan_dashboard_guests",
+      templateStyle: "undangan_dashboard_tpl_style",
+      templateText: "undangan_dashboard_tpl_text",
+      views: "undangan_dashboard_views"
+    };
+
+    let state = {
+      guests: [],
+      wishes: [],
+      views: 0,
+      wishFilter: "ALL"
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function () {
+        el.classList.remove("show");
+      }, 2500);
+    }
+
+    function switchTab(tabName, scrollToId) {
+      const titles = {
+        dashboard: "Dashboard",
+        bagikan: "Bagikan Undangan",
+        ucapan: "Ucapan & RSVP"
+      };
+      document.getElementById("header-title").textContent = titles[tabName] || "Dashboard";
+
+      document.querySelectorAll(".tab-panel").forEach(function (panel) {
+        panel.classList.toggle("active", panel.id === "tab-" + tabName);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        const active = btn.getAttribute("data-tab") === tabName;
+        btn.classList.toggle("text-sage-dark", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("text-sage/65", !active);
+      });
+
+      if (scrollToId) {
+        setTimeout(function () {
+          const target = document.getElementById(scrollToId);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function initCountdown() {
+      const target = new Date(DASHBOARD_CONFIG.weddingDate).getTime();
+      function tick() {
+        const diff = Math.max(0, target - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+        document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+        document.getElementById("cd-minutes").textContent = String(m).padStart(2, "0");
+        document.getElementById("cd-seconds").textContent = String(s).padStart(2, "0");
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function getLocalGuests() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.guests);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalGuests(list) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.guests, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function postToSheets(payload) {
+      if (!DASHBOARD_CONFIG.rsvpEndpoint) return Promise.resolve({ ok: false });
+      return fetch(DASHBOARD_CONFIG.rsvpEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json(); })
+        .catch(function (err) {
+          console.warn("Sync Sheets gagal:", err);
+          return { ok: false };
+        });
+    }
+
+    function loadDashboardData() {
+      const icon = document.getElementById("refresh-icon");
+      if (icon) icon.classList.add("fa-spin");
+
+      state.guests = getLocalGuests();
+      state.views = Number(localStorage.getItem(STORAGE_KEYS.views) || 0);
+      renderAll();
+
+      if (!DASHBOARD_CONFIG.rsvpEndpoint) {
+        if (icon) icon.classList.remove("fa-spin");
+        return;
+      }
+
+      fetch(DASHBOARD_CONFIG.rsvpEndpoint + "?action=dashboard")
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.ok) return;
+          if (Array.isArray(data.wishes)) {
+            state.wishes = data.wishes;
+          }
+          if (Array.isArray(data.guests)) {
+            state.guests = data.guests;
+            saveLocalGuests(data.guests);
+          }
+          if (typeof data.views === "number") {
+            state.views = data.views;
+            localStorage.setItem(STORAGE_KEYS.views, String(data.views));
+          }
+          renderAll();
+        })
+        .catch(function (err) {
+          console.warn("Gagal memuat dashboard dari Sheets:", err);
+        })
+        .finally(function () {
+          if (icon) icon.classList.remove("fa-spin");
+        });
+    }
+
+    function buildPersonalUrl(name) {
+      return DASHBOARD_CONFIG.invitationUrl + "?to=" + encodeURIComponent(name.trim()).replace(/%20/g, "+");
+    }
+
+    function buildMessageForGuest(name) {
+      const tpl = document.getElementById("template-message").value || TEMPLATES.umum;
+      return tpl
+        .replace(/\[nama_tamu\]/gi, name)
+        .replace(/\[mempelai\]/gi, DASHBOARD_CONFIG.coupleLabel)
+        .replace(/\[link_undangan\]/gi, buildPersonalUrl(name));
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return "T";
+      if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+      return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    }
+
+    function renderStats() {
+      document.getElementById("stat-guests").textContent = state.guests.length;
+      document.getElementById("stat-views").textContent = state.views;
+      document.getElementById("stat-wishes").textContent = state.wishes.length;
+
+      let hadir = 0, absent = 0, maybe = 0, seats = 0;
+      state.wishes.forEach(function (w) {
+        if (w.attendance === "Hadir") {
+          hadir++;
+          seats += Number(w.guests) || 1;
+        } else if (w.attendance === "Tidak Hadir") {
+          absent++;
+        } else {
+          maybe++;
+        }
+      });
+
+      document.getElementById("stat-wishes-sub").textContent =
+        hadir + " Hadir • " + absent + " Berhalangan • " + maybe + " Ragu";
+
+      document.getElementById("rsvp-hadir-count").textContent = hadir;
+      document.getElementById("rsvp-seats-count").textContent = seats;
+      document.getElementById("rsvp-absent-count").textContent = absent;
+      document.getElementById("rsvp-maybe-count").textContent = maybe;
+    }
+
+    function renderGuestList() {
+      const container = document.getElementById("guest-list-container");
+      const badge = document.getElementById("guest-list-badge");
+      badge.textContent = state.guests.length + " tamu";
+
+      if (state.guests.length === 0) {
+        container.innerHTML =
+          '<p class="text-xs text-sage text-center py-4 bg-primary/40 rounded-xl">Belum ada tamu terdaftar. Tambahkan nama tamu di atas.</p>';
+        return;
+      }
+
+      container.innerHTML = "";
+      state.guests.forEach(function (g) {
+        const sent = g.status === "Sudah";
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-sage/15 bg-primary/25";
+        row.innerHTML =
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<div class="w-9 h-9 rounded-full bg-sage/15 text-sage-dark font-bold text-xs flex items-center justify-center flex-shrink-0">' +
+              escapeHtml(getInitials(g.name)) +
+            "</div>" +
+            '<div class="min-w-0">' +
+              '<p class="text-sm font-semibold text-dark truncate">' + escapeHtml(g.name) + "</p>" +
+              '<p class="text-[11px] ' + (sent ? "text-sage-dark font-medium" : "text-sage/70") + '">' +
+                (sent ? "✓ Sudah dikirim" : "Belum dikirim") +
+              "</p>" +
+            "</div>" +
+          "</div>" +
+          '<div class="flex items-center gap-1.5 flex-shrink-0">' +
+            '<button type="button" class="w-8 h-8 rounded-lg bg-[#22C55E] hover:opacity-90 text-white flex items-center justify-center transition" title="Kirim via WhatsApp" data-action="wa" data-id="' + escapeHtml(g.id) + '">' +
+              '<i class="fa-brands fa-whatsapp text-sm"></i>' +
+            "</button>" +
+            '<button type="button" class="w-8 h-8 rounded-lg bg-[#2563EB] hover:opacity-90 text-white flex items-center justify-center transition" title="Salin Pesan" data-action="copy" data-id="' + escapeHtml(g.id) + '">' +
+              '<i class="fa-regular fa-copy text-xs"></i>' +
+            "</button>" +
+            '<button type="button" class="w-8 h-8 rounded-lg bg-[#EF4444] hover:opacity-90 text-white flex items-center justify-center transition" title="Hapus Tamu" data-action="del" data-id="' + escapeHtml(g.id) + '">' +
+              '<i class="fa-regular fa-trash-can text-xs"></i>' +
+            "</button>" +
+          "</div>";
+        container.appendChild(row);
+      });
+    }
+
+    function renderWishes() {
+      const container = document.getElementById("dashboard-wishes-list");
+      const filtered = state.wishes.filter(function (w) {
+        return state.wishFilter === "ALL" || w.attendance === state.wishFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML =
+          '<div class="bg-white rounded-2xl p-6 text-center text-xs text-sage border border-gold/15">Belum ada ucapan pada kategori ini.</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+      filtered.forEach(function (w) {
+        let badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gold/20 text-dark">Masih Ragu</span>';
+        if (w.attendance === "Hadir") {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage/15 text-sage-dark">Hadir (' + (Number(w.guests) || 1) + ' org)</span>';
+        } else if (w.attendance === "Tidak Hadir") {
+          badge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700">Berhalangan</span>';
+        }
+
+        const songHtml = w.songRequest
+          ? '<p class="mt-2 text-[11px] text-sage font-medium"><i class="fa-solid fa-music text-gold mr-1"></i>' + escapeHtml(w.songRequest) + "</p>"
+          : "";
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-4 shadow-sm border border-gold/15";
+        card.innerHTML =
+          '<div class="flex items-start justify-between gap-2 mb-1">' +
+            '<h4 class="text-sm font-bold text-dark">' + escapeHtml(w.name) + "</h4>" +
+            '<span class="text-[10px] text-sage/75 flex-shrink-0">' + escapeHtml(w.date || "") + "</span>" +
+          "</div>" +
+          '<div class="mb-2">' + badge + "</div>" +
+          '<p class="text-xs text-dark/85 leading-relaxed">' + escapeHtml(w.message) + "</p>" +
+          songHtml;
+        container.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderStats();
+      renderGuestList();
+      renderWishes();
+    }
+
+    function markGuestSent(id) {
+      state.guests = state.guests.map(function (g) {
+        return g.id === id ? Object.assign({}, g, { status: "Sudah" }) : g;
+      });
+      saveLocalGuests(state.guests);
+      renderGuestList();
+      postToSheets({ action: "mark_sent", id: id });
+    }
+
+    function initTemplateControls() {
+      const styleSel = document.getElementById("template-style");
+      const msgBox = document.getElementById("template-message");
+      const savedStyle = localStorage.getItem(STORAGE_KEYS.templateStyle) || "umum";
+      const savedText = localStorage.getItem(STORAGE_KEYS.templateText);
+
+      styleSel.value = TEMPLATES[savedStyle] ? savedStyle : "umum";
+      msgBox.value = savedText || TEMPLATES[styleSel.value];
+
+      styleSel.addEventListener("change", function () {
+        msgBox.value = TEMPLATES[styleSel.value] || TEMPLATES.umum;
+      });
+
+      document.getElementById("save-template-btn").addEventListener("click", function () {
+        localStorage.setItem(STORAGE_KEYS.templateStyle, styleSel.value);
+        localStorage.setItem(STORAGE_KEYS.templateText, msgBox.value);
+        showToast("Template pesan tersimpan!");
+      });
+    }
+
+    function initGuestActions() {
+      document.getElementById("add-guests-btn").addEventListener("click", function () {
+        const input = document.getElementById("guest-bulk-input");
+        const names = input.value
+          .split(/\r?\n/)
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+
+        if (names.length === 0) {
+          showToast("Masukkan minimal 1 nama tamu.");
+          return;
+        }
+
+        const now = Date.now();
+        const newEntries = names.map(function (name, idx) {
+          return {
+            id: "g_" + now + "_" + idx,
+            name: name,
+            status: "Belum"
+          };
+        });
+
+        state.guests = newEntries.concat(state.guests);
+        saveLocalGuests(state.guests);
+        renderAll();
+        input.value = "";
+        showToast(newEntries.length + " tamu berhasil ditambahkan.");
+
+        postToSheets({ action: "add_guests", guests: newEntries });
+      });
+
+      document.getElementById("guest-list-container").addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+        const guest = state.guests.find(function (g) { return g.id === id; });
+        if (!guest) return;
+
+        if (action === "wa") {
+          const text = buildMessageForGuest(guest.name);
+          markGuestSent(id);
+          window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+        } else if (action === "copy") {
+          const text = buildMessageForGuest(guest.name);
+          navigator.clipboard.writeText(text).then(function () {
+            markGuestSent(id);
+            showToast("Pesan undangan untuk " + guest.name + " disalin!");
+          }).catch(function () {
+            showToast("Gagal menyalin pesan.");
+          });
+        } else if (action === "del") {
+          state.guests = state.guests.filter(function (g) { return g.id !== id; });
+          saveLocalGuests(state.guests);
+          renderAll();
+          showToast("Tamu dihapus.");
+          postToSheets({ action: "delete_guest", id: id });
+        }
+      });
+    }
+
+    function initWishFilters() {
+      document.getElementById("wishes-filter-group").addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-filter]");
+        if (!btn) return;
+        state.wishFilter = btn.getAttribute("data-filter");
+        document.querySelectorAll(".filter-btn").forEach(function (b) {
+          const active = b === btn;
+          b.className = active
+            ? "filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sage text-white"
+            : "filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-sage border border-sage/25";
+        });
+        renderWishes();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      initCountdown();
+      initTemplateControls();
+      initGuestActions();
+      initWishFilters();
+      document.getElementById("refresh-btn").addEventListener("click", loadDashboardData);
+      loadDashboardData();
+    });
+  </script>
+</body>
+</html>

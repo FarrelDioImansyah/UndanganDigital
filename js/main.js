@@ -451,6 +451,20 @@ function loadWishes() {
     });
 }
 
+function trackInvitationVisit() {
+  if (!CONFIG.rsvpEndpoint) return;
+  try {
+    if (sessionStorage.getItem("undangan_visit_tracked")) return;
+    sessionStorage.setItem("undangan_visit_tracked", "1");
+  } catch (e) {}
+
+  fetch(CONFIG.rsvpEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "track_visit" })
+  }).catch(function () {});
+}
+
 function updateWishesCounter(count) {
   const badge = document.getElementById("wishes-count");
   if (badge) {
@@ -1216,6 +1230,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initCountdown();
   loadWishes();
   initRSVPForm();
+  trackInvitationVisit();
 
   // Inisialisasi Lightbox pool & swipe gesture
   collectLightboxImages();
