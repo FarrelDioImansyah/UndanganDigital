@@ -21,46 +21,9 @@ const CONFIG = {
     { bank: "BCA", number: "2631261827", formatted: "2631 2618 27", holder: "RISMADANI RIANA P" },
     { bank: "BNI", number: "1907510562", formatted: "1907 5105 62", holder: "RISMADANI RIANA P" }
   ],
-  googleCalendarTitle: "Pernikahan Risma & Rizal"
+  googleCalendarTitle: "Pernikahan Risma & Rizal",
+  rsvpEndpoint: "https://script.google.com/macros/s/AKfycbz14zKqjB04DLwjA7r-k-gHSL3yDmSTi08HY4-XDomyVogwL9WvDZ8oKRf0MPkEMTk/exec"
 };
-
-// ============================================================
-// SAMPLE WISHES DATA (Ditampilkan awal di Buku Ucapan)
-// ============================================================
-const sampleWishes = [
-  {
-    name: "Ahmad Fadilah & Keluarga",
-    attendance: "Hadir",
-    guests: 2,
-    message: "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fi khair. Semoga Risma & Rizal menjadi keluarga yang sakinah, mawaddah, warahmah.",
-    songRequest: "Maher Zain - Baraka Allahu Lakuma",
-    date: "Baru saja"
-  },
-  {
-    name: "Siti Rahayu",
-    attendance: "Hadir",
-    guests: 1,
-    message: "Selamat menempuh hidup baru Risma & Rizal! Semoga pernikahan kalian selalu dipenuhi kebahagiaan dan keberkahan.",
-    songRequest: "Payung Teduh - Akad",
-    date: "1 jam yang lalu"
-  },
-  {
-    name: "Dimas Anggara",
-    attendance: "Masih Ragu",
-    guests: 1,
-    message: "Selamat berbahagia! Semoga dilancarkan segala persiapan hingga hari H. Insya Allah diusahakan hadir.",
-    songRequest: "",
-    date: "Kemarin"
-  },
-  {
-    name: "Dewi Lestari",
-    attendance: "Hadir",
-    guests: 2,
-    message: "Masya Allah tabarakallah, serasi sekali! Semoga langgeng sampai kakek nenek dan lekas diberi momongan yang shalih/shalihah.",
-    songRequest: "Tulus - Teman Hidup",
-    date: "2 hari yang lalu"
-  }
-];
 
 let countdownInterval = null;
 
@@ -443,19 +406,49 @@ function saveWishToStorage(wishObj) {
   }
 }
 
-function loadWishes() {
+function renderWishesList(wishes) {
   const feed = document.getElementById("wishes-feed");
   if (!feed) return;
 
   feed.innerHTML = "";
-  const stored = getStoredWishes();
-  const allWishes = stored.concat(sampleWishes);
+  updateWishesCounter(wishes.length);
 
-  updateWishesCounter(allWishes.length);
+  if (wishes.length === 0) {
+    feed.innerHTML =
+      '<div id="wishes-empty" class="text-center py-6 px-4 rounded-2xl bg-white/70 border border-gold/20 text-xs sm:text-sm text-sage">' +
+      "Belum ada ucapan. Jadilah yang pertama mengirimkan doa restu untuk kedua mempelai." +
+      "</div>";
+    return;
+  }
 
-  allWishes.forEach(function (wish) {
+  wishes.forEach(function (wish) {
     renderWishCard(wish, false);
   });
+}
+
+function loadWishes() {
+  const feed = document.getElementById("wishes-feed");
+  if (!feed) return;
+
+  // Tampilkan data lokal terlebih dahulu sementara mengambil data dari Spreadsheet
+  renderWishesList(getStoredWishes());
+
+  // Ambil data terbaru dari Google Spreadsheet jika endpoint tersedia
+  if (!CONFIG.rsvpEndpoint) return;
+
+  fetch(CONFIG.rsvpEndpoint)
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (data && data.ok && Array.isArray(data.wishes)) {
+        renderWishesList(data.wishes);
+      }
+    })
+    .catch(function (err) {
+      console.warn("Gagal memuat ucapan dari Spreadsheet:", err);
+    });
 }
 
 function updateWishesCounter(count) {
@@ -468,6 +461,11 @@ function updateWishesCounter(count) {
 function renderWishCard(wish, isNew) {
   const feed = document.getElementById("wishes-feed");
   if (!feed) return;
+
+  const emptyEl = document.getElementById("wishes-empty");
+  if (emptyEl) {
+    emptyEl.remove();
+  }
 
   const name = wish.name || "Tamu Undangan";
   const initial = name.trim().charAt(0).toUpperCase() || "T";
@@ -557,21 +555,23 @@ function initRSVPForm() {
       loadingEl.style.display = "flex";
     }
 
-    setTimeout(function () {
-      const newWish = {
-        name: name,
-        attendance: attendance,
-        guests: guests,
-        message: message,
-        songRequest: songRequest,
-        date: "Baru saja"
-      };
+    const newWish = {
+      name: name,
+      attendance: attendance,
+      guests: guests,
+      message: message,
+      songRequest: songRequest,
+      date: "Baru saja"
+    };
 
+    function finishSubmit(toastMessage) {
       saveWishToStorage(newWish);
       renderWishCard(newWish, true);
 
-      const totalCount = getStoredWishes().length + sampleWishes.length;
-      updateWishesCounter(totalCount);
+      const feed = document.getElementById("wishes-feed");
+      if (feed) {
+        updateWishesCounter(feed.children.length);
+      }
 
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -583,8 +583,36 @@ function initRSVPForm() {
       }
 
       form.reset();
-      showToast("Terima kasih! Konfirmasi & doa Anda telah tersimpan.");
-    }, 600);
+      showToast(toastMessage);
+    }
+
+    if (!CONFIG.rsvpEndpoint) {
+      setTimeout(function () {
+        finishSubmit("Terima kasih! Konfirmasi & doa Anda telah tersimpan.");
+      }, 600);
+      return;
+    }
+
+    // Kirim sebagai text/plain agar terhindar dari CORS preflight OPTIONS di Google Apps Script
+    fetch(CONFIG.rsvpEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(newWish)
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Gagal menyimpan");
+        }
+        finishSubmit("Terima kasih! Konfirmasi & doa Anda telah tersimpan.");
+      })
+      .catch(function (err) {
+        console.warn("Gagal kirim ke Spreadsheet, disimpan lokal:", err);
+        finishSubmit("Ucapan tersimpan secara lokal (periksa koneksi Anda).");
+      });
   });
 }
 
