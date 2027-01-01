@@ -15,7 +15,7 @@ const CONFIG = {
   venueAddress: "Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kalibaruwetan, Kec. Kalibaru, Kab. Banyuwangi, Jawa Timur 68467",
   localDirections:
     "Lokasi acara bertempat di Rumah Mempelai Wanita: Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kalibaruwetan, Kec. Kalibaru, Kab. Banyuwangi, Jawa Timur 68467 (Plus Code: PX5Q+WQH).",
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-8.290188,113.989484",
+  googleMapsUrl: "https://maps.app.goo.gl/mDy4DEs19LCi3S4P9",
   wazeUrl: "https://waze.com/ul?ll=-8.290188,113.989484&navigate=yes",
   bankAccounts: [
     { bank: "BCA", number: "2631261827", formatted: "2631 2618 27", holder: "RISMADANI RIANA P" },
@@ -146,7 +146,8 @@ function buildGoogleCalendarUrl() {
     "Undangan Pernikahan " + CONFIG.groomName + " & " + CONFIG.brideName + "\n\n" +
     "Akad Nikah: " + CONFIG.akadTime + "\n" +
     "Resepsi: " + CONFIG.resepsiTime + "\n" +
-    "Lokasi: " + CONFIG.venue + " (" + CONFIG.venueAddress + ")"
+    "Lokasi: " + CONFIG.venue + " (" + CONFIG.venueAddress + ")" +
+    "\nGoogle Maps: " + CONFIG.googleMapsUrl
   );
 
   return (
