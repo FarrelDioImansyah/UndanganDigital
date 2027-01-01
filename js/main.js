@@ -12,11 +12,11 @@ const CONFIG = {
   akadTime: "08.00 WIB – Selesai",
   resepsiTime: "16.00 WIB – Selesai",
   venue: "Kediaman Mempelai Wanita",
-  venueAddress: "Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kec. Kalibaru, Kab. Banyuwangi",
+  venueAddress: "Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kalibaruwetan, Kec. Kalibaru, Kab. Banyuwangi, Jawa Timur 68467",
   localDirections:
-    "Lokasi acara bertempat di Rumah Mempelai Wanita: Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kec. Kalibaru, Kab. Banyuwangi.",
-  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Jln.+Joyosukarto+Dusun+Krajan+RT+03+RW+01+Kalibaru+Banyuwangi",
-  wazeUrl: "https://waze.com/ul?q=Jln.%20Joyosukarto%20Dusun%20Krajan%20Kalibaru%20Banyuwangi",
+    "Lokasi acara bertempat di Rumah Mempelai Wanita: Jln. Joyosukarto, Dusun Krajan, RT 03 RW 01, Kalibaruwetan, Kec. Kalibaru, Kab. Banyuwangi, Jawa Timur 68467 (Plus Code: PX5Q+WQH).",
+  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=-8.290188,113.989484",
+  wazeUrl: "https://waze.com/ul?ll=-8.290188,113.989484&navigate=yes",
   bankAccounts: [
     { bank: "BCA", number: "2631261827", formatted: "2631 2618 27", holder: "RISMADANI RIANA P" },
     { bank: "BNI", number: "1907510562", formatted: "1907 5105 62", holder: "RISMADANI RIANA P" }
